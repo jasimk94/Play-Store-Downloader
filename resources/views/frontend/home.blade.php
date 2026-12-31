@@ -1,428 +1,485 @@
 @extends('layouts.app')
 
-@section('content')
-<section class="hero">
-    <div class="container hero-grid">
-        <div class="hero-copy">
-            <h1>{{ $siteSettings['hero_title'] ?? 'Download APK Files Directly from Google Play' }}</h1>
-            <p class="hero-subtitle">
-                {{ $siteSettings['hero_subtitle'] ?? 'Paste any Google Play Store link or package name (e.g. com.whatsapp) to view official app details, screenshots, and generate a direct APK download link.' }}
-            </p>
+@section('title', ($siteSettings['site_name'] ?? 'APK Downloader') . ' — ' . ($siteSettings['site_tagline'] ?? 'Download APK Files Directly from Google Play'))
 
-            <form action="{{ route('lookup') }}" method="POST" id="lookup-form">
-                @csrf
-                <div class="search-anchor">
-                    <div class="search-card">
-                        <div class="search-input-wrap">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                            <input
-                                type="text"
-                                name="query"
-                                id="query-input"
-                                class="search-input"
-                                value="{{ old('query') }}"
-                                placeholder="Paste Play Store link or package name (e.g. com.whatsapp)"
-                                required
-                                autocomplete="off"
-                            >
-                        </div>
-                        <button type="submit" class="btn btn-primary" id="generate-btn">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            <span>Generate Link</span>
-                        </button>
-                    </div>
-                    <div id="suggest-dropdown" class="suggest-dropdown hidden" role="listbox" aria-label="Search suggestions"></div>
+@section('content')
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="hero">
+        <div class="hero__glow hero__glow--1" aria-hidden="true"></div>
+        <div class="hero__glow hero__glow--2" aria-hidden="true"></div>
+
+        <div class="container">
+            <div class="hero__content">
+                <div class="hero__badge">
+                    <span class="hero__badge-dot" aria-hidden="true"></span>
+                    <span>Free &amp; Open Access</span>
                 </div>
 
-                <div class="search-meta-row">
-                    <div class="chip-list">
-                        <span class="chip-label">Popular:</span>
-                        @foreach($popularChips as $chip)
-                            <button type="button" class="chip" data-pkg="{{ $chip['package'] }}">#{{ $chip['label'] }}</button>
+                <h1 class="hero__title">
+                    Download APK Files
+                    <span class="hero__title-accent">Directly from Google Play</span>
+                </h1>
+
+                <p class="hero__subtitle">
+                    {{ $siteSettings['hero_subtitle'] ?? 'Fast, safe, and free. Paste any Google Play Store URL or package name to generate a direct APK download link — no Google account required.' }}
+                </p>
+
+                <!-- Glassmorphic Download Form -->
+                <form action="{{ route('lookup') }}" method="POST" class="download-form" id="downloadForm" autocomplete="off">
+                    @csrf
+                    <div class="download-form__tags">
+                        @php
+                            $chips = !empty($popularChips) ? $popularChips : [
+                                ['label' => 'TikTok', 'pkg' => 'com.zhiliaoapp.musically'],
+                                ['label' => 'Twitter', 'pkg' => 'com.twitter.android'],
+                                ['label' => 'Chrome', 'pkg' => 'com.android.chrome'],
+                                ['label' => 'WhatsApp', 'pkg' => 'com.whatsapp'],
+                            ];
+                        @endphp
+                        @foreach($chips as $chip)
+                            <button type="button" class="download-form__tag" data-pkg="{{ $chip['package'] ?? $chip['pkg'] ?? '' }}">#{{ $chip['label'] }}</button>
                         @endforeach
                     </div>
 
-                    @if(($siteSettings['show_device_options'] ?? '1') === '1')
-                        <button type="button" class="options-toggle" id="options-toggle">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                            <span>Options</span>
-                        </button>
-                    @endif
-                </div>
+                    <div class="download-form__input-row">
+                        <div class="download-form__input-wrapper">
+                            <svg class="download-form__search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                            </svg>
+                            <input
+                                type="text"
+                                name="query"
+                                id="packageInput"
+                                class="download-form__input"
+                                value="{{ old('query') }}"
+                                placeholder="Paste Google Play URL or package name (e.g. com.whatsapp)"
+                                required
+                            >
+                            <button type="button" class="download-form__config-btn" id="configToggle" title="Device &amp; Architecture Options" aria-expanded="false">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                                </svg>
+                            </button>
+                        </div>
 
-                @if(($siteSettings['show_device_options'] ?? '1') === '1')
-                    <div class="options-drawer hidden" id="options-drawer">
-                        <div class="field">
-                            <label for="opt-device">Device Type</label>
-                            <select name="device_type" id="opt-device" class="control">
-                                <option value="Phone">Phone</option>
-                                <option value="Tablet">Tablet</option>
-                                <option value="Android TV">Android TV</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="opt-arch">Architecture</label>
-                            <select name="arch" id="opt-arch" class="control">
-                                <option value="arm64-v8a">arm64-v8a (64-bit)</option>
-                                <option value="armeabi-v7a">armeabi-v7a (32-bit)</option>
-                                <option value="x86_64">x86_64</option>
-                                <option value="x86">x86</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="opt-android">Android Version</label>
-                            <select name="android_version" id="opt-android" class="control">
-                                <option value="Default">Default (Latest)</option>
-                                <option value="Android 16">Android 16</option>
-                                <option value="Android 15">Android 15</option>
-                                <option value="Android 14">Android 14</option>
-                                <option value="Android 13">Android 13</option>
-                                <option value="Android 12">Android 12</option>
-                                <option value="Android 11">Android 11</option>
-                                <option value="Android 10">Android 10</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="opt-lang">Language</label>
-                            <select name="language" id="opt-lang" class="control">
-                                <option value="en">English</option>
-                                <option value="bn">Bengali (বাংলা)</option>
-                                <option value="hi">Hindi</option>
-                                <option value="ar">Arabic</option>
-                                <option value="es">Spanish</option>
-                                <option value="id">Indonesian</option>
-                                <option value="fr">French</option>
-                            </select>
+                        <button type="submit" class="download-form__btn">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Generate Download Link</span>
+                        </button>
+                    </div>
+
+                    <div class="suggest-box" id="suggestBox"></div>
+
+                    <!-- Expandable Device Config Panel -->
+                    <div class="config-panel" id="configPanel">
+                        <div class="config-panel__grid">
+                            <div class="config-panel__field">
+                                <label for="deviceType">Device Type</label>
+                                <select id="deviceType" name="device_type">
+                                    <option value="phone" selected>Phone / Tablet</option>
+                                    <option value="tv">Android TV</option>
+                                    <option value="wear">Wear OS</option>
+                                </select>
+                            </div>
+                            <div class="config-panel__field">
+                                <label for="arch">Architecture</label>
+                                <select id="arch" name="arch">
+                                    <option value="default" selected>Default (Universal)</option>
+                                    <option value="arm64-v8a">arm64-v8a</option>
+                                    <option value="armeabi-v7a">armeabi-v7a</option>
+                                    <option value="x86_64">x86_64</option>
+                                    <option value="x86">x86</option>
+                                </select>
+                            </div>
+                            <div class="config-panel__field">
+                                <label for="androidVer">Android Version</label>
+                                <select id="androidVer" name="android_version">
+                                    <option value="default" selected>Default</option>
+                                    <option value="36">Android 16 (Baklava)</option>
+                                    <option value="35">Android 15</option>
+                                    <option value="34">Android 14</option>
+                                    <option value="33">Android 13</option>
+                                    <option value="32">Android 12L</option>
+                                    <option value="31">Android 12</option>
+                                    <option value="30">Android 11</option>
+                                    <option value="29">Android 10</option>
+                                    <option value="28">Android 9</option>
+                                    <option value="27">Android 8.1</option>
+                                    <option value="26">Android 8.0</option>
+                                    <option value="25">Android 7.1</option>
+                                    <option value="24">Android 7.0</option>
+                                    <option value="23">Android 6.0</option>
+                                    <option value="22">Android 5.1</option>
+                                    <option value="21">Android 5.0</option>
+                                </select>
+                            </div>
+                            <div class="config-panel__field">
+                                <label for="lang">Language</label>
+                                <select id="lang" name="lang">
+                                    <option value="en" selected>English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="ko">Korean</option>
+                                    <option value="zh-CN">Chinese (Simplified)</option>
+                                    <option value="zh-TW">Chinese (Traditional)</option>
+                                    <option value="pt-BR">Portuguese (Brazil)</option>
+                                    <option value="ru">Russian</option>
+                                    <option value="ar">Arabic</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="id">Indonesian</option>
+                                    <option value="th">Thai</option>
+                                    <option value="vi">Vietnamese</option>
+                                    <option value="tr">Turkish</option>
+                                    <option value="it">Italian</option>
+                                    <option value="nl">Dutch</option>
+                                    <option value="pl">Polish</option>
+                                    <option value="sv">Swedish</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                @endif
-            </form>
+                </form>
 
-            <div class="trust-strip">
-                <span class="trust-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    100% Safe &amp; Verified
-                </span>
-                <span class="trust-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    Latest Official Builds
-                </span>
-                <span class="trust-item">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    No Login Required
-                </span>
+                <!-- Trust Indicators -->
+                <div class="hero__trust">
+                    <div class="hero__trust-item">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <span>100% Safe</span>
+                    </div>
+                    <div class="hero__trust-divider" aria-hidden="true"></div>
+                    <div class="hero__trust-item">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        <span>Direct from Google</span>
+                    </div>
+                    <div class="hero__trust-divider" aria-hidden="true"></div>
+                    <div class="hero__trust-item">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                        <span>No Login Required</span>
+                    </div>
+                </div>
+
+                <!-- Rating -->
+                <div class="hero__rating">
+                    <div class="hero__stars" aria-label="Rating: 4.7 out of 5 stars">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="#FFB800"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        @endfor
+                    </div>
+                    <span class="hero__rating-text">4.7/5 from 1,385 users</span>
+                </div>
             </div>
         </div>
+    </section>
 
-        <div class="hero-visual-card">
-            <img src="{{ asset('images/hero-showcase.jpg') }}" alt="Verified Android APK direct download showcase" class="hero-showcase-img">
-            <div class="hero-float-bar">
-                <span style="display:inline-flex;align-items:center;gap:6px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    Verified Checksum &amp; Direct Link
-                </span>
-                <span class="hero-float-sub">APK &amp; .apks</span>
+    <!-- ========== RECENT SEARCHES & EXPLORE APPS ========== -->
+    <section class="explore-section" id="recent-apps">
+        <div class="container">
+            <div class="explore-header">
+                <div>
+                    <h2 class="section__title">Recent Searches &amp; Trending Apps</h2>
+                    <p class="section__subtitle">Instant 1-click access to recently fetched Google Play packages</p>
+                </div>
+                <div class="explore-tabs" role="tablist">
+                    <button type="button" class="explore-tab is-active" data-tab="recent">Recent</button>
+                    <button type="button" class="explore-tab" data-tab="trending">Trending</button>
+                    <button type="button" class="explore-tab" data-tab="featured">Featured</button>
+                </div>
             </div>
-        </div>
-    </div>
-</section>
 
-<div class="container">
-    @include('components.ad-slot', ['key' => 'home_below_search'])
-</div>
-
-@if(($siteSettings['show_recent_searches'] ?? '1') === '1' && $recentApps->count())
-<section class="section" id="recent-searches">
-    <div class="container">
-        <div class="section-header">
-            <div>
-                <h2 class="section-title">Explore Apps</h2>
-                <p class="section-subtitle">Popular and recently requested Play Store apps with screenshots &amp; direct download links.</p>
-            </div>
-            <div class="filter-tabs" role="tablist" aria-label="Filter apps">
-                <button type="button" class="filter-tab active" data-tab="recent" role="tab">Recent</button>
-                <button type="button" class="filter-tab" data-tab="trending" role="tab">Most Downloaded</button>
-                @if($featuredApps->count())
-                    <button type="button" class="filter-tab" data-tab="featured" role="tab">Featured</button>
-                @endif
-            </div>
-        </div>
-
-        @foreach(['recent' => $recentApps, 'trending' => $trendingApps, 'featured' => $featuredApps] as $tabKey => $list)
-            @if($list->count())
-                <div class="recent-grid {{ $tabKey !== 'recent' ? 'hidden' : '' }}" data-tab-pane="{{ $tabKey }}">
-                    @foreach($list as $app)
-                        <a href="{{ route('app.show', $app->package_name) }}" class="app-tile">
-                            @if($app->icon_url)
-                                <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                                <div class="app-icon" style="display:none;">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
-                            @else
-                                <div class="app-icon">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
-                            @endif
-                            <div class="app-tile-body">
-                                <div class="app-tile-name">{{ $app->name }}</div>
-                                <div class="app-tile-pkg">{{ $app->package_name }}</div>
-                                <div class="app-tile-meta">
-                                    @if($app->rating)
-                                        <span class="pill-mini">★ {{ number_format($app->rating, 1) }}</span>
+            @foreach(['recent' => $recentApps, 'trending' => $trendingApps, 'featured' => $featuredApps] as $tabKey => $list)
+                <div class="apps-grid" data-tab-panel="{{ $tabKey }}" style="{{ $tabKey === 'recent' ? '' : 'display:none;' }}">
+                    @forelse($list as $item)
+                        <a href="{{ route('app.show', $item->package_name) }}" class="app-tile">
+                            <img
+                                src="{{ $item->icon_url ?: asset('images/favicon.svg') }}"
+                                alt="{{ $item->title }}"
+                                class="app-tile__icon"
+                                referrerpolicy="no-referrer"
+                                loading="lazy"
+                            >
+                            <div class="app-tile__body">
+                                <div class="app-tile__title">{{ $item->title }}</div>
+                                <div class="app-tile__dev">{{ $item->developer ?: $item->package_name }}</div>
+                                <div class="app-tile__meta">
+                                    <span>v{{ $item->version ?: 'Latest' }}</span>
+                                    @if($item->file_size)
+                                        <span>· {{ $item->file_size }}</span>
                                     @endif
-                                    @if($app->version_name)<span>v{{ $app->version_name }}</span>@endif
-                                    @if($app->file_size_human)<span>· {{ $app->file_size_human }}</span>@endif
                                 </div>
                             </div>
                         </a>
-                    @endforeach
+                    @empty
+                        <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-secondary);">
+                            No apps in this tab yet. Search any Play Store URL above to populate it!
+                        </div>
+                    @endforelse
                 </div>
-            @endif
-        @endforeach
-    </div>
-</section>
-@endif
-
-<div class="container">
-    @include('components.ad-slot', ['key' => 'home_mid_banner'])
-</div>
-
-<section class="section" id="how-it-works" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-        <div class="section-header section-header-center">
-            <span class="badge" style="margin-bottom:8px;">4 Simple Steps</span>
-            <h2 class="section-title">How It Works</h2>
-            <p class="section-subtitle">Fetch metadata, verify safety, and download any Android APK in seconds.</p>
-        </div>
-
-        <div class="grid-4">
-            <div class="step-card-pro">
-                <span class="step-pill-num icon-emerald">Step 01</span>
-                <div class="icon-box icon-emerald">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </div>
-                <h3>Find the App</h3>
-                <p>Open Google Play Store and copy the app URL or package name (e.g. <span class="mono">com.whatsapp</span>).</p>
-            </div>
-            <div class="step-card-pro">
-                <span class="step-pill-num icon-sky">Step 02</span>
-                <div class="icon-box icon-sky">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                </div>
-                <h3>Inspect Details</h3>
-                <p>Preview official Play Store icons, swipeable screenshots, version, file size, and full description.</p>
-            </div>
-            <div class="step-card-pro">
-                <span class="step-pill-num icon-amber">Step 03</span>
-                <div class="icon-box icon-amber">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </div>
-                <h3>Processing ({{ $siteSettings['countdown_seconds'] ?? 10 }}s)</h3>
-                <p>Wait briefly while we verify the direct download token, show sponsored content, and unlock the gate.</p>
-            </div>
-            <div class="step-card-pro">
-                <span class="step-pill-num icon-teal">Step 04</span>
-                <div class="icon-box icon-teal">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                </div>
-                <h3>Verify &amp; Download</h3>
-                <p>Pass security verification (if enabled) and save the original APK or <span class="mono">.apks</span> bundle directly.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- Security & Verification Spotlight --}}
-<section class="section">
-    <div class="container">
-        <div class="security-spotlight">
-            <div>
-                <img src="{{ asset('images/safety-shield.jpg') }}" alt="Verified safe Android APK downloads" class="security-img" loading="lazy">
-            </div>
-            <div style="display:flex;flex-direction:column;gap:14px;">
-                <span class="badge" style="width:fit-content;">Verified &amp; Protected</span>
-                <h2 class="section-title">Clean, Unmodified APKs with Checksum Verification</h2>
-                <p style="margin:0;color:var(--text-muted);font-size:0.95rem;line-height:1.7;">
-                    Every package is checked for integrity before you download. View MD5/SHA-1 hashes, official Google Play metadata, and optional Cloudflare Turnstile bot protection on every download session.
-                </p>
-                <ul class="safety-list">
-                    <li><span class="safety-check">✓</span><span>Original untouched APK &amp; Split Bundle (.apks) files</span></li>
-                    <li><span class="safety-check">✓</span><span>No Google account sign-in or browser extension required</span></li>
-                    <li><span class="safety-check">✓</span><span>Scan-on-Phone QR codes for instant mobile transfers</span></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section" id="features" style="padding-top: 10px;">
-    <div class="container">
-        <div class="section-header section-header-center">
-            <span class="badge" style="margin-bottom:8px;">Platform Capabilities</span>
-            <h2 class="section-title">Everything You Need in One Downloader</h2>
-            <p class="section-subtitle">Colorful, responsive, and built for both mobile visitors and administrators.</p>
-        </div>
-
-        <div class="grid-3">
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-emerald">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                </div>
-                <h3>Own Engine + API Choice</h3>
-                <p>Switch effortlessly in the Admin Panel between your self-hosted Play Store engine, external APIs, or built-in mirrors.</p>
-            </div>
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-sky">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                </div>
-                <h3>Real Icons &amp; Screenshots</h3>
-                <p>Automatically pulls official Play Store app icons, crisp swipeable screenshots with lightbox zoom, and full descriptions.</p>
-            </div>
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-amber">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                </div>
-                <h3>Cloudflare Turnstile Ready</h3>
-                <p>Protect your final download button against bots with Cloudflare Turnstile — configured right in the Admin Panel.</p>
-            </div>
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-indigo">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                </div>
-                <h3>Mobile &amp; Desktop Polished</h3>
-                <p>Responsive layouts, Dark/Light mode toggle, sticky mobile download bar, and offline QR codes for easy phone transfers.</p>
-            </div>
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-teal">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                </div>
-                <h3>Dedicated Bundle Installer</h3>
-                <p>Includes a standalone <span class="mono">/apk-installer</span> page where you can upload your own <span class="mono">.apk</span> or direct release link.</p>
-            </div>
-            <div class="card feature-card-pro">
-                <div class="icon-box icon-rose">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                </div>
-                <h3>Full A-to-Z Admin Control</h3>
-                <p>Manage every ad slot, SEO meta tag, XML sitemap, robots.txt, user reports, overrides, FAQs, and legal pages in one place.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-@if(($siteSettings['installer_enabled'] ?? '1') === '1')
-<section class="section" style="padding-top: 10px;">
-    <div class="container">
-        <div class="installer-promo">
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <span class="badge" style="width:fit-content;">Dedicated Android Tool</span>
-                <h2 class="section-title">{{ $siteSettings['installer_title'] ?? 'APKFlow Bundle Installer (.apks / .xapk)' }}</h2>
-                <p style="margin:0;color:var(--text-muted);font-size:0.95rem;line-height:1.68;">
-                    {{ $siteSettings['installer_subtitle'] ?? 'Install Split APKs, App Bundles (.apks / .xapk), and standard .apk files cleanly on Android with one tap.' }}
-                </p>
-                <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:4px;">
-                    <a href="{{ route('installer.show') }}" class="btn btn-primary">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Get Bundle Installer</span>
-                    </a>
-                    <a href="{{ route('page.show', 'install-apk-guide') }}" class="btn btn-outline">Install Guide</a>
-                </div>
-            </div>
-            <div>
-                <img src="{{ asset('images/installer-banner.jpg') }}" alt="Android Bundle APK Installer" class="installer-promo-img" loading="lazy">
-            </div>
-        </div>
-    </div>
-</section>
-@endif
-
-@if($faqs->count())
-<section class="section" id="faq">
-    <div class="container container-narrow">
-        <div class="section-header section-header-center">
-            <h2 class="section-title">Frequently Asked Questions</h2>
-            <p class="section-subtitle">Quick answers to common questions about APK downloads.</p>
-        </div>
-
-        <div class="faq-list">
-            @foreach($faqs as $faq)
-                <details class="faq-item">
-                    <summary>{{ $faq->question }}</summary>
-                    <div class="faq-answer">{{ $faq->answer }}</div>
-                </details>
             @endforeach
         </div>
-    </div>
-</section>
-@endif
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section class="steps" id="how-it-works">
+        <div class="container">
+            <h2 class="section__title">How It Works</h2>
+            <p class="section__subtitle">Get any APK in four simple steps</p>
+
+            <div class="steps__grid">
+                <div class="steps__card">
+                    <div class="steps__number">1</div>
+                    <div class="steps__icon">
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    </div>
+                    <h3 class="steps__title">Find the App</h3>
+                    <p class="steps__desc">Open Google Play Store, search for your app or game, and copy the URL from your browser.</p>
+                </div>
+
+                <div class="steps__connector" aria-hidden="true">
+                    <svg viewBox="0 0 48 24" width="44" height="24"><path d="M4 12h32m-8-6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/></svg>
+                </div>
+
+                <div class="steps__card">
+                    <div class="steps__number">2</div>
+                    <div class="steps__icon">
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                    </div>
+                    <h3 class="steps__title">Paste URL</h3>
+                    <p class="steps__desc">Paste the Play Store link or package ID into the search box above.</p>
+                </div>
+
+                <div class="steps__connector" aria-hidden="true">
+                    <svg viewBox="0 0 48 24" width="44" height="24"><path d="M4 12h32m-8-6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/></svg>
+                </div>
+
+                <div class="steps__card">
+                    <div class="steps__number">3</div>
+                    <div class="steps__icon">
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                    </div>
+                    <h3 class="steps__title">Configure</h3>
+                    <p class="steps__desc">Optionally choose Android version, architecture, or device type for a specific build.</p>
+                </div>
+
+                <div class="steps__connector" aria-hidden="true">
+                    <svg viewBox="0 0 48 24" width="44" height="24"><path d="M4 12h32m-8-6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/></svg>
+                </div>
+
+                <div class="steps__card">
+                    <div class="steps__number">4</div>
+                    <div class="steps__icon">
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <h3 class="steps__title">Download</h3>
+                    <p class="steps__desc">Click "Generate" and save the original APK/APKS file directly to your device.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== KEY FEATURES ========== -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section__title">Key Features</h2>
+            <p class="section__subtitle">Everything you need to download Android apps safely</p>
+
+            <div class="features__grid">
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--green">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <h3>100% Original Files</h3>
+                    <p>Files are fetched directly from Google servers. Untouched, unmodified, and verified safe to install.</p>
+                </article>
+
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--blue">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                    </div>
+                    <h3>Bypass Region Locks</h3>
+                    <p>Download apps not available in your country. Override geo-restrictions effortlessly.</p>
+                </article>
+
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--purple">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    </div>
+                    <h3>Split APKs &amp; OBB Support</h3>
+                    <p>Download large games and modern Android App Bundles packaged neatly as .apks archives.</p>
+                </article>
+
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--orange">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </div>
+                    <h3>All Devices</h3>
+                    <p>Works for phones, tablets, Android TV, Wear OS watches, and emulators.</p>
+                </article>
+
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--cyan">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <h3>Custom Architecture</h3>
+                    <p>Choose specific APK variants — arm64-v8a, armeabi-v7a, x86_64, or x86.</p>
+                </article>
+
+                <article class="features__card">
+                    <div class="features__card-glow" aria-hidden="true"></div>
+                    <div class="features__card-icon features__card-icon--pink">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                    </div>
+                    <h3>No Login Required</h3>
+                    <p>No Google account needed. Just paste your link and download instantly — zero friction.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BUNDLE APK INSTALLER PROMO ========== -->
+    <section class="installer-promo">
+        <div class="container">
+            <div class="installer-promo__card">
+                <div>
+                    <span class="badge" style="margin-bottom:12px;">Split APK / XAPK Tool</span>
+                    <h2 style="font-size:clamp(1.4rem,2.6vw,1.9rem);margin-bottom:10px;">Installing .APKS or Split Bundles?</h2>
+                    <p style="color:var(--text-secondary);margin-bottom:20px;line-height:1.65;">
+                        Modern Play Store apps ship as multi-APK bundles. Download our dedicated Bundle APK Installer to install any <code>.apks</code>, <code>.xapk</code>, or <code>.apkm</code> package on Android in one tap.
+                    </p>
+                    <a href="{{ route('installer.show') }}" class="btn btn-primary">Open Bundle APK Installer</a>
+                </div>
+                <div>
+                    <img src="{{ asset('images/installer-banner.jpg') }}" alt="Bundle APK Installer" class="installer-promo__img">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FAQ ========== -->
+    <section class="faq" id="faq">
+        <div class="container">
+            <h2 class="section__title">Frequently Asked Questions</h2>
+            <p class="section__subtitle">Got questions? We've got answers</p>
+
+            <div class="faq__list">
+                @forelse($faqs as $faq)
+                    <div class="faq__item">
+                        <button class="faq__question" aria-expanded="false" type="button">
+                            <span>{{ $faq->question }}</span>
+                            <svg class="faq__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="faq__answer" role="region">
+                            <p>{{ $faq->answer }}</p>
+                        </div>
+                    </div>
+                @empty
+                    <div class="faq__item">
+                        <button class="faq__question" aria-expanded="false" type="button">
+                            <span>Is this APK Downloader safe?</span>
+                            <svg class="faq__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="faq__answer" role="region">
+                            <p>Yes. We fetch original APK files directly from Google Play Store servers. The files are untouched, unmodded, and safe to install.</p>
+                        </div>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
 @endsection
 
 @push('scripts')
 <script>
-    const toggleBtn = document.getElementById('options-toggle');
-    const drawer = document.getElementById('options-drawer');
-    if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', () => drawer.classList.toggle('hidden'));
-    }
-
-    document.querySelectorAll('.chip[data-pkg]').forEach(chip => {
-        chip.addEventListener('click', () => {
-            const input = document.getElementById('query-input');
-            input.value = chip.dataset.pkg;
-            input.focus();
-        });
-    });
-
-    const form = document.getElementById('lookup-form');
-    const btn = document.getElementById('generate-btn');
-    if (form && btn) {
-        form.addEventListener('submit', () => {
-            btn.disabled = true;
-            btn.querySelector('span').textContent = 'Fetching App Details...';
-        });
-    }
-
-    // Explore Apps filter tabs (Recent / Most Downloaded / Featured)
-    document.querySelectorAll('.filter-tab[data-tab]').forEach(tab => {
-        tab.addEventListener('click', () => {
-            const target = tab.dataset.tab;
-            document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t === tab));
-            document.querySelectorAll('[data-tab-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.tabPane !== target));
-        });
-    });
-
-    // Live Autocomplete Suggestions from /api/suggest
-    const qInput = document.getElementById('query-input');
-    const drop = document.getElementById('suggest-dropdown');
-    let suggestTimer = null;
-    if (qInput && drop) {
-        qInput.addEventListener('input', () => {
-            const val = qInput.value.trim();
-            clearTimeout(suggestTimer);
-            if (val.length < 2 || val.includes('http://') || val.includes('https://')) {
-                drop.classList.add('hidden');
-                return;
-            }
-            suggestTimer = setTimeout(async () => {
-                try {
-                    const res = await fetch('/api/suggest?q=' + encodeURIComponent(val));
-                    const items = await res.json();
-                    if (!items.length) {
-                        drop.classList.add('hidden');
-                        return;
-                    }
-                    drop.innerHTML = items.map(it => {
-                        const icon = it.icon
-                            ? `<img src="${it.icon}" alt="" class="app-icon app-icon-sm" loading="lazy" referrerpolicy="no-referrer">`
-                            : `<div class="app-icon app-icon-sm">${(it.name || 'A')[0].toUpperCase()}</div>`;
-                        const meta = [it.rating ? `★ ${it.rating}` : '', it.version ? `v${it.version}` : '', it.size || ''].filter(Boolean).join(' · ');
-                        return `<a href="${it.url}" class="suggest-item">${icon}<div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div><div class="mono" style="font-size:0.72rem;color:var(--text-muted);">${it.package}${meta ? ' · ' + meta : ''}</div></div></a>`;
-                    }).join('');
-                    drop.classList.remove('hidden');
-                } catch (_) {
-                    drop.classList.add('hidden');
+    (function () {
+        // Quick tag chips
+        document.querySelectorAll('.download-form__tag').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.getElementById('packageInput');
+                if (input) {
+                    input.value = btn.getAttribute('data-pkg');
+                    input.focus();
                 }
-            }, 180);
+            });
         });
-        document.addEventListener('click', e => {
-            if (!e.target.closest('.search-anchor')) drop.classList.add('hidden');
+
+        // Expandable Config Panel
+        var cfgBtn = document.getElementById('configToggle');
+        var cfgPanel = document.getElementById('configPanel');
+        if (cfgBtn && cfgPanel) {
+            cfgBtn.addEventListener('click', function () {
+                var open = cfgPanel.classList.toggle('is-open');
+                cfgBtn.classList.toggle('is-active', open);
+                cfgBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+
+        // Explore Tabs
+        document.querySelectorAll('.explore-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var target = tab.getAttribute('data-tab');
+                document.querySelectorAll('.explore-tab').forEach(function (t) { t.classList.remove('is-active'); });
+                tab.classList.add('is-active');
+                document.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
+                    panel.style.display = panel.getAttribute('data-tab-panel') === target ? 'grid' : 'none';
+                });
+            });
         });
-    }
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq__question').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var item = btn.closest('.faq__item');
+                var isOpen = item.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+        });
+
+        // Live Autocomplete (/api/suggest)
+        var input = document.getElementById('packageInput');
+        var box = document.getElementById('suggestBox');
+        var timer = null;
+        if (input && box) {
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                var q = input.value.trim();
+                if (q.length < 2 || q.includes('play.google.com')) {
+                    box.classList.remove('is-open');
+                    return;
+                }
+                timer = setTimeout(function () {
+                    fetch('{{ route("api.suggest") }}?q=' + encodeURIComponent(q))
+                        .then(function (r) { return r.json(); })
+                        .then(function (items) {
+                            if (!Array.isArray(items) || items.length === 0) {
+                                box.classList.remove('is-open');
+                                return;
+                            }
+                            box.innerHTML = items.map(function (it) {
+                                return '<a href="/app/' + encodeURIComponent(it.package_name) + '" class="suggest-item">' +
+                                    '<img src="' + (it.icon_url || '{{ asset("images/favicon.svg") }}') + '" referrerpolicy="no-referrer" alt="">' +
+                                    '<div><div class="suggest-item__title">' + it.title + '</div><div class="suggest-item__sub">' + it.package_name + '</div></div>' +
+                                    '</a>';
+                            }).join('');
+                            box.classList.add('is-open');
+                        })
+                        .catch(function () { box.classList.remove('is-open'); });
+                }, 220);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#downloadForm')) {
+                    box.classList.remove('is-open');
+                }
+            });
+        }
+    })();
 </script>
 @endpush
