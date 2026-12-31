@@ -99,18 +99,27 @@
 
         <h2 style="margin: 0 0 14px; font-size: 1.25rem; font-weight: 800;">How to Install .apks / .xapk Bundles</h2>
         <div class="grid-3">
-            <div class="card">
-                <div class="step-num">1</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-emerald">Step 01</span>
+                <div class="icon-box icon-emerald">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
                 <h3>Install Our Installer</h3>
                 <p>Download and install <strong>{{ $title }}</strong> once on your Android device.</p>
             </div>
-            <div class="card">
-                <div class="step-num">2</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-sky">Step 02</span>
+                <div class="icon-box icon-sky">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
                 <h3>Download Any App Bundle</h3>
                 <p>Use our <a href="{{ route('home') }}" style="color:var(--primary);font-weight:700;">APK Downloader</a> to save any <span class="mono">.apks</span>, <span class="mono">.xapk</span>, or <span class="mono">.apk</span> file.</p>
             </div>
-            <div class="card">
-                <div class="step-num">3</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-amber">Step 03</span>
+                <div class="icon-box icon-amber">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
                 <h3>Pick &amp; Install in One Tap</h3>
                 <p>Open the installer, select your downloaded bundle file, and tap <strong>Install</strong>.</p>
             </div>

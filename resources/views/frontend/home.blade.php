@@ -186,84 +186,121 @@
 <section class="section" id="how-it-works" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
     <div class="container">
         <div class="section-header section-header-center">
+            <span class="badge" style="margin-bottom:8px;">4 Simple Steps</span>
             <h2 class="section-title">How It Works</h2>
-            <p class="section-subtitle">Get any free Android APK safely in four simple steps.</p>
+            <p class="section-subtitle">Fetch metadata, verify safety, and download any Android APK in seconds.</p>
         </div>
 
         <div class="grid-4">
-            <div class="card" style="background: var(--bg);">
-                <div class="step-num">1</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-emerald">Step 01</span>
+                <div class="icon-box icon-emerald">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
                 <h3>Find the App</h3>
-                <p>Search for your app on Google Play Store and copy its page URL or package name.</p>
+                <p>Open Google Play Store and copy the app URL or package name (e.g. <span class="mono">com.whatsapp</span>).</p>
             </div>
-            <div class="card" style="background: var(--bg);">
-                <div class="step-num">2</div>
-                <h3>Paste Link / Package</h3>
-                <p>Paste the link (or <span class="mono">com.whatsapp</span>) into the search bar and view full details &amp; screenshots.</p>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-sky">Step 02</span>
+                <div class="icon-box icon-sky">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                </div>
+                <h3>Inspect Details</h3>
+                <p>Preview official Play Store icons, swipeable screenshots, version, file size, and full description.</p>
             </div>
-            <div class="card" style="background: var(--bg);">
-                <div class="step-num">3</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-amber">Step 03</span>
+                <div class="icon-box icon-amber">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
                 <h3>Processing ({{ $siteSettings['countdown_seconds'] ?? 10 }}s)</h3>
-                <p>Wait briefly while we verify the direct link, show sponsored content, and prepare the download gate.</p>
+                <p>Wait briefly while we verify the direct download token, show sponsored content, and unlock the gate.</p>
             </div>
-            <div class="card" style="background: var(--bg);">
-                <div class="step-num">4</div>
+            <div class="step-card-pro">
+                <span class="step-pill-num icon-teal">Step 04</span>
+                <div class="icon-box icon-teal">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
                 <h3>Verify &amp; Download</h3>
-                <p>Complete security verification (when enabled) and save the original APK straight to your device.</p>
+                <p>Pass security verification (if enabled) and save the original APK or <span class="mono">.apks</span> bundle directly.</p>
             </div>
         </div>
     </div>
 </section>
 
-<section class="section" id="features">
+{{-- Security & Verification Spotlight --}}
+<section class="section">
+    <div class="container">
+        <div class="security-spotlight">
+            <div>
+                <img src="{{ asset('images/safety-shield.jpg') }}" alt="Verified safe Android APK downloads" class="security-img" loading="lazy">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+                <span class="badge" style="width:fit-content;">Verified &amp; Protected</span>
+                <h2 class="section-title">Clean, Unmodified APKs with Checksum Verification</h2>
+                <p style="margin:0;color:var(--text-muted);font-size:0.95rem;line-height:1.7;">
+                    Every package is checked for integrity before you download. View MD5/SHA-1 hashes, official Google Play metadata, and optional Cloudflare Turnstile bot protection on every download session.
+                </p>
+                <ul class="safety-list">
+                    <li><span class="safety-check">✓</span><span>Original untouched APK &amp; Split Bundle (.apks) files</span></li>
+                    <li><span class="safety-check">✓</span><span>No Google account sign-in or browser extension required</span></li>
+                    <li><span class="safety-check">✓</span><span>Scan-on-Phone QR codes for instant mobile transfers</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features" style="padding-top: 10px;">
     <div class="container">
         <div class="section-header section-header-center">
-            <h2 class="section-title">Key Features</h2>
-            <p class="section-subtitle">Engineered for reliability, mobile comfort, and complete admin control.</p>
+            <span class="badge" style="margin-bottom:8px;">Platform Capabilities</span>
+            <h2 class="section-title">Everything You Need in One Downloader</h2>
+            <p class="section-subtitle">Colorful, responsive, and built for both mobile visitors and administrators.</p>
         </div>
 
         <div class="grid-3">
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-emerald">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
                 <h3>Own Engine + API Choice</h3>
-                <p>Switch effortlessly in the Admin Panel between your own self-hosted Play Store engine, external APIs, or hybrid auto-fallback.</p>
+                <p>Switch effortlessly in the Admin Panel between your self-hosted Play Store engine, external APIs, or built-in mirrors.</p>
             </div>
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-sky">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                 </div>
                 <h3>Real Icons &amp; Screenshots</h3>
-                <p>Automatically pulls official Play Store app icons, crisp swipeable screenshots, full descriptions, ratings, and update dates.</p>
+                <p>Automatically pulls official Play Store app icons, crisp swipeable screenshots with lightbox zoom, and full descriptions.</p>
             </div>
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-amber">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
                 <h3>Cloudflare Turnstile Ready</h3>
-                <p>Protect your final download button against bots with Cloudflare Turnstile — configure Site &amp; Secret keys right in the Admin Panel.</p>
+                <p>Protect your final download button against bots with Cloudflare Turnstile — configured right in the Admin Panel.</p>
             </div>
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-indigo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                 </div>
                 <h3>Mobile &amp; Desktop Polished</h3>
-                <p>Responsive layouts, touch-friendly screenshot carousel, sticky mobile download bar, and crisp typography on every screen size.</p>
+                <p>Responsive layouts, Dark/Light mode toggle, sticky mobile download bar, and offline QR codes for easy phone transfers.</p>
             </div>
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-teal">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                 </div>
-                <h3>Server-Enforced Countdown</h3>
-                <p>10-second processing timer is enforced with signed MySQL tokens before unlocking post-countdown ads and download access.</p>
+                <h3>Dedicated Bundle Installer</h3>
+                <p>Includes a standalone <span class="mono">/apk-installer</span> page where you can upload your own <span class="mono">.apk</span> or direct release link.</p>
             </div>
-            <div class="card">
-                <div class="feature-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <div class="card feature-card-pro">
+                <div class="icon-box icon-rose">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </div>
                 <h3>Full A-to-Z Admin Control</h3>
-                <p>Control every ad slot, SEO meta tag, XML sitemap, robots.txt, overrides, FAQs, legal pages, and maintenance mode in one place.</p>
+                <p>Manage every ad slot, SEO meta tag, XML sitemap, robots.txt, user reports, overrides, FAQs, and legal pages in one place.</p>
             </div>
         </div>
     </div>

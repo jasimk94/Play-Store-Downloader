@@ -4,9 +4,9 @@ A complete, mobile-and-desktop responsive Google Play Store APK Downloader built
 
 ## Demo & Visual Assets
 
-| Hero Showcase | Bundle APK Installer | Social / OpenGraph Banner |
-| :---: | :---: | :---: |
-| ![APKFlow Hero Showcase](public/images/hero-showcase.jpg) | ![APKFlow Bundle Installer](public/images/installer-banner.jpg) | ![APKFlow OpenGraph Share Banner](public/images/og-share.jpg) |
+| Hero Showcase | Security & Verification | Bundle APK Installer | Social / OpenGraph Banner |
+| :---: | :---: | :---: | :---: |
+| ![APKFlow Hero Showcase](public/images/hero-showcase.jpg) | ![APKFlow Safety Shield](public/images/safety-shield.jpg) | ![APKFlow Bundle Installer](public/images/installer-banner.jpg) | ![APKFlow OpenGraph Share Banner](public/images/og-share.jpg) |
 
 - **SVG Favicon:** [`public/images/favicon.svg`](public/images/favicon.svg)
 - **Self-Hosted Play Store Bridge:** [`tools/playstore-bridge/server.py`](tools/playstore-bridge/server.py)

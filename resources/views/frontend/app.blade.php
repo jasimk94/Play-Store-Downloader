@@ -170,7 +170,12 @@
     {{-- Technical Specs & Safety Verification --}}
     <div class="grid-2" style="margin-top: 20px;">
         <div class="card">
-            <h2 style="margin: 0 0 14px; font-size: 1.15rem; font-weight: 800;">Technical Details</h2>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                <div class="icon-box icon-sky" style="width:38px;height:38px;border-radius:10px;margin-bottom:0;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+                </div>
+                <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">Technical Details</h2>
+            </div>
             <div class="spec-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
                 <div class="spec-box">
                     <div class="spec-label">Package Name</div>
@@ -206,7 +211,12 @@
         </div>
 
         <div class="card">
-            <h2 style="margin: 0 0 14px; font-size: 1.15rem; font-weight: 800;">Safety &amp; Verification</h2>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                <div class="icon-box icon-emerald" style="width:38px;height:38px;border-radius:10px;margin-bottom:0;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">Safety &amp; Verification</h2>
+            </div>
             <ul class="safety-list">
                 <li><span class="safety-check">✓</span><span>Original unmodified Android APK package</span></li>
                 <li><span class="safety-check">✓</span><span>Malware / Trust Status: <strong>{{ $app->malware_status ?: 'VERIFIED' }}</strong></span></li>
