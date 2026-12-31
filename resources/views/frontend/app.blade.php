@@ -100,7 +100,7 @@
             @else
                 <button type="submit" class="btn btn-outline btn-lg">Retry Direct Link Lookup</button>
                 <div style="font-size: 0.77rem; color: var(--warning); text-align: center;">
-                    Configure Own Engine or override link in Admin Panel
+                    Tap above to retry fetching the latest direct package
                 </div>
             @endif
         </form>

@@ -55,14 +55,6 @@
                         <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                     </button>
 
-                    @auth
-                        @if(auth()->user()->is_admin)
-                            <a href="{{ route('admin.dashboard') }}" class="nav__admin-btn">Admin Panel</a>
-                        @endif
-                    @else
-                        <a href="{{ route('admin.login') }}" class="nav__admin-btn">Admin</a>
-                    @endauth
-
                     <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
@@ -77,13 +69,6 @@
         <a href="{{ route('home') }}#features">Features</a>
         <a href="{{ route('installer.show') }}">Bundle APK Installer</a>
         <a href="{{ route('home') }}#faq">FAQ</a>
-        @auth
-            @if(auth()->user()->is_admin)
-                <a href="{{ route('admin.dashboard') }}">Admin Panel</a>
-            @endif
-        @else
-            <a href="{{ route('admin.login') }}">Admin Login</a>
-        @endauth
     </div>
 
     @if(!empty($activeAdSlots['header_banner']))
@@ -167,7 +152,7 @@
                         <li><a href="{{ route('home') }}#recent-apps">Recent Searches</a></li>
                         <li><a href="{{ route('home') }}#features">Key Features</a></li>
                         <li><a href="{{ route('home') }}#faq">FAQ</a></li>
-                        <li><a href="{{ route('admin.dashboard') }}">Admin Center</a></li>
+                        <li><a href="{{ route('installer.show') }}">Bundle APK Installer</a></li>
                     </ul>
                 </div>
             </div>

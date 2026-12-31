@@ -48,9 +48,9 @@
                     Direct official download · {{ number_format($dlCount) }} downloads
                 </div>
             @else
-                <button type="button" class="btn btn-outline btn-lg" disabled>Installer Upload Pending</button>
+                <button type="button" class="btn btn-outline btn-lg" disabled>Installer Unavailable</button>
                 <div style="font-size:0.78rem;color:var(--warning);text-align:center;">
-                    Upload your .apk or set direct link in Admin → APK Installer
+                    Installer package is temporarily unavailable. Please check back soon.
                 </div>
             @endif
         </div>
@@ -153,7 +153,7 @@
             @endif
 
             <div style="font-size:0.82rem;color:var(--text-muted);">
-                Source: <strong>{{ $sourceMode === 'uploaded_file' && $hasUploadedFile ? 'Hosted Directly on Our Server' : ($hasExternalUrl ? 'Official External Mirror' : 'Pending Admin Upload') }}</strong>
+                Source: <strong>{{ $sourceMode === 'uploaded_file' && $hasUploadedFile ? 'Hosted Directly on Our Server' : ($hasExternalUrl ? 'Official External Mirror' : 'Updating Soon') }}</strong>
             </div>
         </div>
     </div>
