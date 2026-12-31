@@ -78,8 +78,25 @@
 
     @include('components.ad-slot', ['key' => 'app_detail_inline'])
 
-    {{-- How to Install Bundle in 3 Steps --}}
+    {{-- Visual Showcase + 3 Steps --}}
     <section style="margin-top: 24px;">
+        <div class="installer-promo" style="margin-bottom: 22px;">
+            <div>
+                <img src="{{ asset('images/installer-banner.jpg') }}" alt="{{ $title }}" class="installer-promo-img">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <h2 style="margin:0;font-size:1.3rem;font-weight:800;">Why Use Our Bundle Installer?</h2>
+                <p style="margin:0;color:var(--text-muted);font-size:0.93rem;line-height:1.7;">
+                    Modern Play Store apps ship as multiple Split APK modules (<span class="mono">.apks</span> / <span class="mono">.xapk</span>). Standard Android package installers only open single <span class="mono">.apk</span> files — our lightweight installer merges and installs every module cleanly in one tap.
+                </p>
+                @if($isAvailable)
+                    <div style="padding-top:4px;">
+                        <a href="{{ route('installer.download') }}" class="btn btn-primary btn-sm">Download v{{ $version }} Now</a>
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <h2 style="margin: 0 0 14px; font-size: 1.25rem; font-weight: 800;">How to Install .apks / .xapk Bundles</h2>
         <div class="grid-3">
             <div class="card">

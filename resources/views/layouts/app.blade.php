@@ -5,9 +5,9 @@
     $metaTitle = trim($__env->yieldContent('title')) ?: ($siteSettings['meta_title'] ?? "$siteName - Play Store APK Downloader");
     $metaDesc = trim($__env->yieldContent('meta_description')) ?: ($siteSettings['meta_description'] ?? 'Download free Android APK files from Google Play Store links or package names.');
     $metaKeywords = $siteSettings['meta_keywords'] ?? '';
-    $ogImage = trim($__env->yieldContent('og_image')) ?: ($siteSettings['og_image_url'] ?? '');
+    $ogImage = trim($__env->yieldContent('og_image')) ?: ($siteSettings['og_image_url'] ?: asset('images/og-share.jpg'));
     $logoUrl = $siteSettings['logo_url'] ?? '';
-    $faviconUrl = $siteSettings['favicon_url'] ?? '';
+    $faviconUrl = ($siteSettings['favicon_url'] ?? '') ?: asset('images/favicon.svg');
 @endphp
 <!DOCTYPE html>
 <html lang="en">

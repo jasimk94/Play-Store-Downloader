@@ -2,118 +2,127 @@
 
 @section('content')
 <section class="hero">
-    <div class="container hero-inner">
-        <h1>{{ $siteSettings['hero_title'] ?? 'Download APK Files Directly from Google Play' }}</h1>
-        <p class="hero-subtitle">
-            {{ $siteSettings['hero_subtitle'] ?? 'Paste any Google Play Store link or package name (e.g. com.whatsapp) to view official app details, screenshots, and generate a direct APK download link.' }}
-        </p>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <h1>{{ $siteSettings['hero_title'] ?? 'Download APK Files Directly from Google Play' }}</h1>
+            <p class="hero-subtitle">
+                {{ $siteSettings['hero_subtitle'] ?? 'Paste any Google Play Store link or package name (e.g. com.whatsapp) to view official app details, screenshots, and generate a direct APK download link.' }}
+            </p>
 
-        <form action="{{ route('lookup') }}" method="POST" id="lookup-form">
-            @csrf
-            <div class="search-anchor">
-                <div class="search-card">
-                    <div class="search-input-wrap">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input
-                            type="text"
-                            name="query"
-                            id="query-input"
-                            class="search-input"
-                            value="{{ old('query') }}"
-                            placeholder="Paste Play Store link or package name (e.g. com.whatsapp)"
-                            required
-                            autocomplete="off"
-                        >
+            <form action="{{ route('lookup') }}" method="POST" id="lookup-form">
+                @csrf
+                <div class="search-anchor">
+                    <div class="search-card">
+                        <div class="search-input-wrap">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input
+                                type="text"
+                                name="query"
+                                id="query-input"
+                                class="search-input"
+                                value="{{ old('query') }}"
+                                placeholder="Paste Play Store link or package name (e.g. com.whatsapp)"
+                                required
+                                autocomplete="off"
+                            >
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="generate-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Generate Link</span>
+                        </button>
                     </div>
-                    <button type="submit" class="btn btn-primary" id="generate-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Generate Download Link</span>
-                    </button>
+                    <div id="suggest-dropdown" class="suggest-dropdown hidden" role="listbox" aria-label="Search suggestions"></div>
                 </div>
-                <div id="suggest-dropdown" class="suggest-dropdown hidden" role="listbox" aria-label="Search suggestions"></div>
-            </div>
 
-            <div class="search-meta-row">
-                <div class="chip-list">
-                    <span class="chip-label">Popular:</span>
-                    @foreach($popularChips as $chip)
-                        <button type="button" class="chip" data-pkg="{{ $chip['package'] }}">#{{ $chip['label'] }}</button>
-                    @endforeach
+                <div class="search-meta-row">
+                    <div class="chip-list">
+                        <span class="chip-label">Popular:</span>
+                        @foreach($popularChips as $chip)
+                            <button type="button" class="chip" data-pkg="{{ $chip['package'] }}">#{{ $chip['label'] }}</button>
+                        @endforeach
+                    </div>
+
+                    @if(($siteSettings['show_device_options'] ?? '1') === '1')
+                        <button type="button" class="options-toggle" id="options-toggle">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            <span>Options</span>
+                        </button>
+                    @endif
                 </div>
 
                 @if(($siteSettings['show_device_options'] ?? '1') === '1')
-                    <button type="button" class="options-toggle" id="options-toggle">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                        <span>Options</span>
-                    </button>
+                    <div class="options-drawer hidden" id="options-drawer">
+                        <div class="field">
+                            <label for="opt-device">Device Type</label>
+                            <select name="device_type" id="opt-device" class="control">
+                                <option value="Phone">Phone</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Android TV">Android TV</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="opt-arch">Architecture</label>
+                            <select name="arch" id="opt-arch" class="control">
+                                <option value="arm64-v8a">arm64-v8a (64-bit)</option>
+                                <option value="armeabi-v7a">armeabi-v7a (32-bit)</option>
+                                <option value="x86_64">x86_64</option>
+                                <option value="x86">x86</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="opt-android">Android Version</label>
+                            <select name="android_version" id="opt-android" class="control">
+                                <option value="Default">Default (Latest)</option>
+                                <option value="Android 16">Android 16</option>
+                                <option value="Android 15">Android 15</option>
+                                <option value="Android 14">Android 14</option>
+                                <option value="Android 13">Android 13</option>
+                                <option value="Android 12">Android 12</option>
+                                <option value="Android 11">Android 11</option>
+                                <option value="Android 10">Android 10</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="opt-lang">Language</label>
+                            <select name="language" id="opt-lang" class="control">
+                                <option value="en">English</option>
+                                <option value="bn">Bengali (বাংলা)</option>
+                                <option value="hi">Hindi</option>
+                                <option value="ar">Arabic</option>
+                                <option value="es">Spanish</option>
+                                <option value="id">Indonesian</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                    </div>
                 @endif
+            </form>
+
+            <div class="trust-strip">
+                <span class="trust-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    100% Safe &amp; Verified
+                </span>
+                <span class="trust-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    Latest Official Builds
+                </span>
+                <span class="trust-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    No Login Required
+                </span>
             </div>
+        </div>
 
-            @if(($siteSettings['show_device_options'] ?? '1') === '1')
-                <div class="options-drawer hidden" id="options-drawer">
-                    <div class="field">
-                        <label for="opt-device">Device Type</label>
-                        <select name="device_type" id="opt-device" class="control">
-                            <option value="Phone">Phone</option>
-                            <option value="Tablet">Tablet</option>
-                            <option value="Android TV">Android TV</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="opt-arch">Architecture</label>
-                        <select name="arch" id="opt-arch" class="control">
-                            <option value="arm64-v8a">arm64-v8a (64-bit)</option>
-                            <option value="armeabi-v7a">armeabi-v7a (32-bit)</option>
-                            <option value="x86_64">x86_64</option>
-                            <option value="x86">x86</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="opt-android">Android Version</label>
-                        <select name="android_version" id="opt-android" class="control">
-                            <option value="Default">Default (Latest)</option>
-                            <option value="Android 16">Android 16</option>
-                            <option value="Android 15">Android 15</option>
-                            <option value="Android 14">Android 14</option>
-                            <option value="Android 13">Android 13</option>
-                            <option value="Android 12">Android 12</option>
-                            <option value="Android 11">Android 11</option>
-                            <option value="Android 10">Android 10</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="opt-lang">Language</label>
-                        <select name="language" id="opt-lang" class="control">
-                            <option value="en">English</option>
-                            <option value="bn">Bengali (বাংলা)</option>
-                            <option value="hi">Hindi</option>
-                            <option value="ar">Arabic</option>
-                            <option value="es">Spanish</option>
-                            <option value="id">Indonesian</option>
-                            <option value="fr">French</option>
-                        </select>
-                    </div>
-                </div>
-            @endif
-        </form>
-
-        <div class="trust-strip">
-            <span class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                100% Safe &amp; Verified
-            </span>
-            <span class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                Latest Official Builds
-            </span>
-            <span class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                No Login Required
-            </span>
-            <span class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                4.8/5 Trusted Downloader
-            </span>
+        <div class="hero-visual-card">
+            <img src="{{ asset('images/hero-showcase.jpg') }}" alt="Verified Android APK direct download showcase" class="hero-showcase-img">
+            <div class="hero-float-bar">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    Verified Checksum &amp; Direct Link
+                </span>
+                <span class="hero-float-sub">APK &amp; .apks</span>
+            </div>
         </div>
     </div>
 </section>
@@ -259,6 +268,32 @@
         </div>
     </div>
 </section>
+
+@if(($siteSettings['installer_enabled'] ?? '1') === '1')
+<section class="section" style="padding-top: 10px;">
+    <div class="container">
+        <div class="installer-promo">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <span class="badge" style="width:fit-content;">Dedicated Android Tool</span>
+                <h2 class="section-title">{{ $siteSettings['installer_title'] ?? 'APKFlow Bundle Installer (.apks / .xapk)' }}</h2>
+                <p style="margin:0;color:var(--text-muted);font-size:0.95rem;line-height:1.68;">
+                    {{ $siteSettings['installer_subtitle'] ?? 'Install Split APKs, App Bundles (.apks / .xapk), and standard .apk files cleanly on Android with one tap.' }}
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:4px;">
+                    <a href="{{ route('installer.show') }}" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Get Bundle Installer</span>
+                    </a>
+                    <a href="{{ route('page.show', 'install-apk-guide') }}" class="btn btn-outline">Install Guide</a>
+                </div>
+            </div>
+            <div>
+                <img src="{{ asset('images/installer-banner.jpg') }}" alt="Android Bundle APK Installer" class="installer-promo-img" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+@endif
 
 @if($faqs->count())
 <section class="section" id="faq">
