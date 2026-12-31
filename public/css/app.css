@@ -1569,6 +1569,45 @@ html[data-theme="dark"] .icon-indigo  { background: rgba(56, 189, 248, 0.16); co
   .btn-lg { padding: 13px 18px; font-size: 0.94rem; }
 }
 
+/* ============== DEVELOPER PROFILE CARD & MOBILE GALLERY POLISH ============== */
+.dev-profile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.dev-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+.dev-avatar-fallback {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.16), rgba(14, 165, 233, 0.16));
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.shot-card {
+  height: clamp(190px, 32vw, 290px);
+  max-width: 84vw;
+}
+.shot-card img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+
 
 
 

@@ -10,7 +10,7 @@ class AppRecord extends Model
     protected $table = 'apps';
 
     protected $fillable = [
-        'package_name', 'name', 'developer', 'category', 'icon_url',
+        'package_name', 'name', 'developer', 'developer_url', 'developer_icon', 'category', 'icon_url',
         'version_name', 'version_code', 'file_size_bytes', 'file_size_human',
         'rating', 'downloads_text', 'updated_date_text', 'content_rating',
         'is_free', 'is_featured', 'summary', 'description', 'screenshots_json',

@@ -74,6 +74,8 @@ class ApkResolverService
             'package_name' => $packageName,
             'name' => $existing?->name ?: $this->humanizePackageName($packageName),
             'developer' => $existing?->developer,
+            'developer_url' => $existing?->developer_url,
+            'developer_icon' => $existing?->developer_icon,
             'category' => $existing?->category,
             'icon_url' => $existing?->icon_url,
             'version_name' => $existing?->version_name,
@@ -297,7 +299,10 @@ class ApkResolverService
                 if (is_array($ld)) {
                     $meta['name'] = $ld['name'] ?? null;
                     $meta['developer'] = $ld['author']['name'] ?? null;
-                    $meta['category'] = $ld['applicationCategory'] ?? null;
+                    $meta['developer_url'] = $ld['author']['url'] ?? null;
+                    if (! empty($ld['applicationCategory'])) {
+                        $meta['category'] = Str::headline(strtolower((string) $ld['applicationCategory']));
+                    }
                     $meta['content_rating'] = $ld['contentRating'] ?? null;
                     $meta['summary'] = $ld['description'] ?? null;
                     if (! empty($ld['image']) && is_string($ld['image'])) {
@@ -331,17 +336,16 @@ class ApkResolverService
                 $meta['downloads_text'] = trim($dlm[1]);
             }
 
-            // Real Play Store Screenshots (deduplicated, upgraded to crisp medium-high resolution)
+            // Real Play Store Screenshots (preserving natural portrait or landscape aspect ratio)
             if (preg_match_all('/data-screenshot-index="\d+"[^>]*>.*?<img[^>]+src="(https:\/\/play-lh\.googleusercontent\.com\/[^"]+)"/s', $html, $sm)) {
                 $screenshots = [];
                 foreach ($sm[1] as $rawSrc) {
                     $cleanSrc = html_entity_decode($rawSrc, ENT_QUOTES | ENT_HTML5);
-                    // Upgrade small thumbnails to crisp w720 display URL while keeping Google CDN format
-                    $baseSrc = preg_replace('/=w\d+-h\d+.*$/', '=w720-h1280', $cleanSrc);
+                    $baseSrc = preg_replace('/=w\d+-h\d+.*$/', '=w960', $cleanSrc);
                     if (! in_array($baseSrc, $screenshots, true)) {
                         $screenshots[] = $baseSrc;
                     }
-                    if (count($screenshots) >= 10) {
+                    if (count($screenshots) >= 12) {
                         break;
                     }
                 }

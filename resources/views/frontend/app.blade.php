@@ -156,16 +156,49 @@
         </section>
     @endif
 
-    {{-- About / Full Description --}}
-    @if($fullDesc)
-        <section class="card" style="margin-top: 20px;">
-            <h2 style="margin: 0 0 12px; font-size: 1.2rem; font-weight: 800;">About {{ $app->name }}</h2>
-            <div class="desc-body {{ strlen($fullDesc) > 480 ? 'clamped' : '' }}" id="desc-body">{{ $fullDesc }}</div>
-            @if(strlen($fullDesc) > 480)
-                <button type="button" id="toggle-desc-btn" class="btn btn-outline btn-sm" style="margin-top: 14px;">Read full description</button>
+    {{-- About / Full Description + Developer Profile Card --}}
+    <section class="card" style="margin-top: 20px;">
+        @php
+            $devName = $app->developer ?: 'Android Developer';
+            $devHost = $app->developer_url ? parse_url($app->developer_url, PHP_URL_HOST) : null;
+            $devAvatar = $app->developer_icon ?: ($devHost ? "https://www.google.com/s2/favicons?domain={$devHost}&sz=128" : null);
+        @endphp
+
+        <div class="dev-profile-bar">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                @if($devAvatar)
+                    <img src="{{ $devAvatar }}" alt="{{ $devName }}" class="dev-avatar" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="dev-avatar dev-avatar-fallback" style="display:none;">{{ strtoupper(substr($devName, 0, 1)) }}</div>
+                @else
+                    <div class="dev-avatar dev-avatar-fallback">{{ strtoupper(substr($devName, 0, 1)) }}</div>
+                @endif
+                <div style="min-width:0;">
+                    <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">Developer</div>
+                    <div style="font-weight:800;font-size:1rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span>{{ $devName }}</span>
+                        <span class="badge">✓ Verified</span>
+                    </div>
+                    @if($devHost)
+                        <div style="font-size:0.8rem;color:var(--text-muted);">{{ $devHost }}</div>
+                    @endif
+                </div>
+            </div>
+
+            @if($app->developer_url)
+                <a href="{{ $app->developer_url }}" target="_blank" rel="noopener nofollow" class="btn btn-outline btn-sm">Developer Website ↗</a>
             @endif
-        </section>
-    @endif
+        </div>
+
+        @if($fullDesc)
+            <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);">
+                <h2 style="margin: 0 0 10px; font-size: 1.18rem; font-weight: 800;">About {{ $app->name }}</h2>
+                <div class="desc-body {{ strlen($fullDesc) > 480 ? 'clamped' : '' }}" id="desc-body">{{ $fullDesc }}</div>
+                @if(strlen($fullDesc) > 480)
+                    <button type="button" id="toggle-desc-btn" class="btn btn-outline btn-sm" style="margin-top: 14px;">Read full description</button>
+                @endif
+            </div>
+        @endif
+    </section>
 
     {{-- Technical Specs & Safety Verification --}}
     <div class="grid-2" style="margin-top: 20px;">
@@ -398,7 +431,7 @@
     function openLb(idx) {
         if (!lb || !shots.length) return;
         currentIdx = (idx + shots.length) % shots.length;
-        lbImg.src = shots[currentIdx].replace(/=w\d+-h\d+/, '=w1200-h2200');
+        lbImg.src = shots[currentIdx].replace(/=w\d+(-h\d+)?/, '=w1440');
         lb.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     }
