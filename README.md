@@ -2,6 +2,15 @@
 
 A complete, mobile-and-desktop responsive Google Play Store APK Downloader built with **Laravel 12** and **MySQL**.
 
+## Demo & Visual Assets
+
+| Hero Showcase | Bundle APK Installer | Social / OpenGraph Banner |
+| :---: | :---: | :---: |
+| ![APKFlow Hero Showcase](public/images/hero-showcase.jpg) | ![APKFlow Bundle Installer](public/images/installer-banner.jpg) | ![APKFlow OpenGraph Share Banner](public/images/og-share.jpg) |
+
+- **SVG Favicon:** [`public/images/favicon.svg`](public/images/favicon.svg)
+- **Self-Hosted Play Store Bridge:** [`tools/playstore-bridge/server.py`](tools/playstore-bridge/server.py)
+
 ## Key Features
 
 - **Play Store URL or Package Name Lookup** — Paste any `https://play.google.com/store/apps/details?id=...` URL, `market://` link, or package ID (`com.whatsapp`) with live autocomplete suggestions (`/api/suggest`).
