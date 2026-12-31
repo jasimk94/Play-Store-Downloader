@@ -14,7 +14,7 @@
         {{-- App Identity Strip --}}
         <div class="proc-app-strip">
             @if($app->icon_url)
-                <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon app-icon-sm" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon app-icon-sm" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                 <div class="app-icon app-icon-sm" style="display:none;">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
             @else
                 <div class="app-icon app-icon-sm">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
@@ -23,6 +23,9 @@
                 <div style="font-weight:800;font-size:0.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $app->name }}</div>
                 <div class="mono" style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     {{ $app->package_name }} @if($app->version_name)· v{{ $app->version_name }}@endif @if($app->file_size_human)· {{ $app->file_size_human }}@endif
+                </div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">
+                    {{ $token->device_type ?: 'Phone' }} · {{ $token->arch ?: 'arm64-v8a' }} · {{ $token->android_version ?: 'Default' }}
                 </div>
             </div>
             <span class="badge">{{ $app->malware_status ?: 'VERIFIED' }}</span>

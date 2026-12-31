@@ -154,7 +154,7 @@
                     @foreach($list as $app)
                         <a href="{{ route('app.show', $app->package_name) }}" class="app-tile">
                             @if($app->icon_url)
-                                <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                                <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                                 <div class="app-icon" style="display:none;">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
                             @else
                                 <div class="app-icon">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
@@ -409,7 +409,7 @@
                     }
                     drop.innerHTML = items.map(it => {
                         const icon = it.icon
-                            ? `<img src="${it.icon}" alt="" class="app-icon app-icon-sm" loading="lazy">`
+                            ? `<img src="${it.icon}" alt="" class="app-icon app-icon-sm" loading="lazy" referrerpolicy="no-referrer">`
                             : `<div class="app-icon app-icon-sm">${(it.name || 'A')[0].toUpperCase()}</div>`;
                         const meta = [it.rating ? `★ ${it.rating}` : '', it.version ? `v${it.version}` : '', it.size || ''].filter(Boolean).join(' · ');
                         return `<a href="${it.url}" class="suggest-item">${icon}<div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div><div class="mono" style="font-size:0.72rem;color:var(--text-muted);">${it.package}${meta ? ' · ' + meta : ''}</div></div></a>`;

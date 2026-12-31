@@ -347,7 +347,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($apps as $app) {
-            AppRecord::updateOrCreate(['package_name' => $app['package_name']], $app);
+            AppRecord::firstOrCreate(['package_name' => $app['package_name']], $app);
         }
 
         // 5. FAQs

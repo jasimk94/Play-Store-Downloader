@@ -33,7 +33,7 @@
     <div class="card app-hero-card">
         <div class="app-hero-left">
             @if($app->icon_url)
-                <img src="{{ $app->icon_url }}" alt="{{ $app->name }} icon" class="app-icon app-icon-xl" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <img src="{{ $app->icon_url }}" alt="{{ $app->name }} icon" class="app-icon app-icon-xl" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                 <div class="app-icon app-icon-xl" style="display:none;">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
             @else
                 <div class="app-icon app-icon-xl">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
@@ -84,10 +84,10 @@
 
         <form action="{{ route('download.prepare', $app->package_name) }}" method="POST" class="app-cta-wrap" id="prepare-form" style="display: flex; flex-direction: column; gap: 8px;">
             @csrf
-            <input type="hidden" name="device_type" value="{{ $options['device_type'] }}">
-            <input type="hidden" name="arch" value="{{ $options['arch'] }}">
-            <input type="hidden" name="android_version" value="{{ $options['android_version'] }}">
-            <input type="hidden" name="language" value="{{ $options['language'] }}">
+            <input type="hidden" name="device_type" id="hidden-device" value="{{ $options['device_type'] }}">
+            <input type="hidden" name="arch" id="hidden-arch" value="{{ $options['arch'] }}">
+            <input type="hidden" name="android_version" id="hidden-android" value="{{ $options['android_version'] }}">
+            <input type="hidden" name="language" id="hidden-lang" value="{{ $options['language'] }}">
 
             @if($app->effective_download_url)
                 <button type="submit" class="btn btn-primary btn-lg">
@@ -95,7 +95,7 @@
                     Download APK @if($app->file_size_human)({{ $app->file_size_human }})@endif
                 </button>
                 <div style="font-size: 0.77rem; color: var(--text-muted); text-align: center;">
-                    Latest APK · {{ $countdownSeconds }}s verification page
+                    {{ $options['device_type'] }} · {{ $options['arch'] }} · {{ $countdownSeconds }}s verification
                 </div>
             @else
                 <button type="submit" class="btn btn-outline btn-lg">Retry Direct Link Lookup</button>
@@ -147,7 +147,7 @@
                 <div class="gallery-track" id="gallery-track">
                     @foreach($screenshots as $idx => $shotUrl)
                         <button type="button" class="shot-card" data-shot-idx="{{ $idx }}" data-shot-src="{{ $shotUrl }}" aria-label="Open screenshot {{ $idx + 1 }}">
-                            <img src="{{ $shotUrl }}" alt="{{ $app->name }} screenshot {{ $idx + 1 }}" loading="lazy">
+                            <img src="{{ $shotUrl }}" alt="{{ $app->name }} screenshot {{ $idx + 1 }}" loading="lazy" referrerpolicy="no-referrer">
                         </button>
                     @endforeach
                 </div>
@@ -235,7 +235,7 @@
                 @foreach($relatedApps as $item)
                     <a href="{{ route('app.show', $item->package_name) }}" class="app-tile">
                         @if($item->icon_url)
-                            <img src="{{ $item->icon_url }}" alt="{{ $item->name }}" class="app-icon" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <img src="{{ $item->icon_url }}" alt="{{ $item->name }}" class="app-icon" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                             <div class="app-icon" style="display:none;">{{ strtoupper(substr($item->name, 0, 1)) }}</div>
                         @else
                             <div class="app-icon">{{ strtoupper(substr($item->name, 0, 1)) }}</div>
@@ -259,7 +259,7 @@
 <div class="mobile-dl-bar">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
         @if($app->icon_url)
-            <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon app-icon-sm">
+            <img src="{{ $app->icon_url }}" alt="{{ $app->name }}" class="app-icon app-icon-sm" referrerpolicy="no-referrer">
         @else
             <div class="app-icon app-icon-sm">{{ strtoupper(substr($app->name, 0, 1)) }}</div>
         @endif
