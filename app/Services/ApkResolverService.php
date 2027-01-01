@@ -337,21 +337,36 @@ class ApkResolverService
             }
 
             // Real Play Store Screenshots (preserving natural portrait or landscape aspect ratio)
+            $screenshots = [];
+            $iconBase = ! empty($meta['icon_url']) ? preg_replace('/=.*$/', '', $meta['icon_url']) : '';
+
             if (preg_match_all('/data-screenshot-index="\d+"[^>]*>.*?<img[^>]+src="(https:\/\/play-lh\.googleusercontent\.com\/[^"]+)"/s', $html, $sm)) {
-                $screenshots = [];
                 foreach ($sm[1] as $rawSrc) {
                     $cleanSrc = html_entity_decode($rawSrc, ENT_QUOTES | ENT_HTML5);
                     $baseSrc = preg_replace('/=w\d+-h\d+.*$/', '=w960', $cleanSrc);
                     if (! in_array($baseSrc, $screenshots, true)) {
                         $screenshots[] = $baseSrc;
                     }
+                }
+            }
+
+            if (empty($screenshots) && preg_match_all('/(https:\/\/play-lh\.googleusercontent\.com\/[a-zA-Z0-9_-]+)=w(?:526|1052|720|416)-h\d+[^"\'\s<]*/i', $html, $sm2)) {
+                foreach ($sm2[1] as $rawBase) {
+                    if ($iconBase !== '' && $rawBase === $iconBase) {
+                        continue;
+                    }
+                    $shotUrl = $rawBase . '=w960';
+                    if (! in_array($shotUrl, $screenshots, true)) {
+                        $screenshots[] = $shotUrl;
+                    }
                     if (count($screenshots) >= 12) {
                         break;
                     }
                 }
-                if (! empty($screenshots)) {
-                    $meta['screenshots_json'] = $screenshots;
-                }
+            }
+
+            if (! empty($screenshots)) {
+                $meta['screenshots_json'] = array_slice($screenshots, 0, 12);
             }
 
             // Fallback to OpenGraph meta tags

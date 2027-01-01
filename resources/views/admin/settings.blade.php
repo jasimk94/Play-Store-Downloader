@@ -31,6 +31,153 @@
             <button type="submit" class="btn btn-primary btn-sm">Test Selected Engine ({{ $engineHealth['mode'] }})</button>
         </form>
     </div>
+
+    <!-- Multi-Account Google Play Pool & Bridge Secret Manager -->
+    <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+                <h2 style="margin:0;font-size:1.05rem;">Google Play Account Pool &amp; Bridge Secret</h2>
+                <p style="margin:3px 0 0;font-size:0.82rem;color:var(--text-muted);">
+                    Add multiple burner accounts (<code>GOOGLE_EMAIL</code> + <code>GOOGLE_AAS_TOKEN</code>) for automatic round-robin rotation &amp; failover, plus <code>BRIDGE_SECRET</code>.
+                </p>
+            </div>
+            <span class="badge">{{ $engineHealth['enabled_account_count'] ?? 0 }} / {{ $engineHealth['account_count'] ?? 0 }} Active Accounts</span>
+        </div>
+
+        <form action="{{ route('admin.engine.accounts.save') }}" method="POST" id="accountPoolForm">
+            @csrf
+            <div id="accountRows" style="display:grid;gap:10px;margin-bottom:14px;">
+                @forelse(($accountPool ?? []) as $idx => $acc)
+                    <div class="acc-row" style="display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);">
+                        <input type="text" name="accounts[email][]" value="{{ $acc['email'] }}" class="control mono" placeholder="GOOGLE_EMAIL (e.g. burner@gmail.com)" required>
+                        <input type="text" name="accounts[aas_token][]" value="{{ $acc['aas_token'] }}" class="control mono" placeholder="GOOGLE_AAS_TOKEN (aas_et/...)" required>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            <input type="hidden" name="accounts[label][]" value="{{ $acc['label'] ?? $acc['email'] }}">
+                            <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;">
+                                <input type="checkbox" class="acc-en-chk" {{ ($acc['enabled'] ?? true) ? 'checked' : '' }} onchange="this.nextElementSibling.value = this.checked ? '1' : '0';">
+                                <input type="hidden" name="accounts[enabled][]" value="{{ ($acc['enabled'] ?? true) ? '1' : '0' }}">
+                                <span>On</span>
+                            </label>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="testSingleAcc(this)">Test</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.acc-row').remove()">×</button>
+                        </div>
+                        <div class="acc-test-res" style="grid-column:1 / -1;font-size:0.78rem;display:none;"></div>
+                    </div>
+                @empty
+                    <div class="acc-row" style="display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);">
+                        <input type="text" name="accounts[email][]" class="control mono" placeholder="GOOGLE_EMAIL (e.g. burner@gmail.com)">
+                        <input type="text" name="accounts[aas_token][]" class="control mono" placeholder="GOOGLE_AAS_TOKEN (aas_et/...)">
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            <input type="hidden" name="accounts[label][]" value="">
+                            <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;">
+                                <input type="checkbox" class="acc-en-chk" checked onchange="this.nextElementSibling.value = this.checked ? '1' : '0';">
+                                <input type="hidden" name="accounts[enabled][]" value="1">
+                                <span>On</span>
+                            </label>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="testSingleAcc(this)">Test</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.acc-row').remove()">×</button>
+                        </div>
+                        <div class="acc-test-res" style="grid-column:1 / -1;font-size:0.78rem;display:none;"></div>
+                    </div>
+                @endforelse
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addAccRow()">+ Add Another Account</button>
+                <input type="text" id="accTestPkg" class="control mono" style="max-width:260px;" value="com.whatsapp" placeholder="Test package (e.g. com.whatsapp)">
+            </div>
+
+            <div class="grid-2" style="margin-bottom:12px;">
+                <div class="field" style="margin:0;">
+                    <label for="pool_bridge_secret">BRIDGE_SECRET (X-Bridge-Token) @if(!empty($bridgeSecret))<span class="badge" style="margin-left:6px;">Saved</span>@endif</label>
+                    <input type="text" id="pool_bridge_secret" name="bridge_secret" value="{{ $bridgeSecret ?? '' }}" class="control mono" placeholder="change-me-random-secret">
+                </div>
+                <div class="field" style="margin:0;">
+                    <label for="pool_bridge_url">Local Bridge URL</label>
+                    <input type="text" id="pool_bridge_url" name="bridge_url" value="{{ $engineHealth['bridge_url'] ?? 'http://127.0.0.1:8085' }}" class="control mono" placeholder="http://127.0.0.1:8085">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="bulk_accounts">Bulk Paste Multiple Accounts (optional)</label>
+                <textarea id="bulk_accounts" name="bulk_accounts" rows="3" class="control mono" placeholder="Paste multiple lines:&#10;burner1@gmail.com|aas_et/TOKEN1&#10;burner2@gmail.com|aas_et/TOKEN2&#10;or export GOOGLE_EMAIL=... &amp; export GOOGLE_AAS_TOKEN=..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">Save Account Pool &amp; Bridge Secret</button>
+        </form>
+    </div>
+
+    <script>
+        function addAccRow() {
+            const wrap = document.getElementById('accountRows');
+            const row = document.createElement('div');
+            row.className = 'acc-row';
+            row.style.cssText = 'display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);';
+            row.innerHTML = `
+                <input type="text" name="accounts[email][]" class="control mono" placeholder="GOOGLE_EMAIL (e.g. burner@gmail.com)" required>
+                <input type="text" name="accounts[aas_token][]" class="control mono" placeholder="GOOGLE_AAS_TOKEN (aas_et/...)" required>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <input type="hidden" name="accounts[label][]" value="">
+                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;cursor:pointer;">
+                        <input type="checkbox" class="acc-en-chk" checked onchange="this.nextElementSibling.value = this.checked ? '1' : '0';">
+                        <input type="hidden" name="accounts[enabled][]" value="1">
+                        <span>On</span>
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="testSingleAcc(this)">Test</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.acc-row').remove()">×</button>
+                </div>
+                <div class="acc-test-res" style="grid-column:1 / -1;font-size:0.78rem;display:none;"></div>
+            `;
+            wrap.appendChild(row);
+        }
+
+        function testSingleAcc(btn) {
+            const row = btn.closest('.acc-row');
+            const email = row.querySelector('input[name="accounts[email][]"]').value.trim();
+            const token = row.querySelector('input[name="accounts[aas_token][]"]').value.trim();
+            const pkg = (document.getElementById('accTestPkg')?.value || 'com.whatsapp').trim();
+            const resEl = row.querySelector('.acc-test-res');
+            if (!email || !token) {
+                resEl.style.display = 'block';
+                resEl.style.color = '#dc2626';
+                resEl.textContent = 'Enter both GOOGLE_EMAIL and GOOGLE_AAS_TOKEN first.';
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = '...';
+            resEl.style.display = 'block';
+            resEl.style.color = 'var(--muted)';
+            resEl.textContent = 'Testing ' + email + ' on ' + pkg + '...';
+
+            fetch('{{ route("admin.engine.account.test") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ email: email, aas_token: token, test_package: pkg })
+            })
+            .then(r => r.json())
+            .then(data => {
+                resEl.style.color = data.ok ? '#059669' : '#dc2626';
+                resEl.textContent = (data.ok ? '✓ ' : '✗ ') + data.message;
+            })
+            .catch(() => {
+                resEl.style.color = '#dc2626';
+                resEl.textContent = '✗ Request failed.';
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = 'Test';
+            });
+        }
+    </script>
+    <style>
+        @media (max-width: 780px) {
+            .acc-row { grid-template-columns: 1fr !important; }
+        }
+    </style>
 @endif
 
 @if($group === 'security')

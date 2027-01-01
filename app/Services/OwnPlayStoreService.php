@@ -63,9 +63,111 @@ class OwnPlayStoreService
     }
 
     /**
+     * Test a specific Google Play account (Email + AAS Token) against a package.
+     */
+    public function testAccount(string $email, string $aasToken, string $packageName = 'com.whatsapp'): array
+    {
+        $this->lastError = null;
+        $account = ['email' => trim($email), 'aas_token' => trim($aasToken), 'enabled' => true];
+        if ($account['email'] === '' || $account['aas_token'] === '') {
+            return ['ok' => false, 'message' => 'Both Google Email and AAS Token are required to test.'];
+        }
+
+        $driver = (string) Setting::getValue('own_engine_driver', 'apkeep_cli');
+        $result = $driver === 'local_bridge'
+            ? $this->resolveViaLocalBridge($packageName, [], true, $account)
+            : $this->resolveViaApkeepCli($packageName, [], true, $account);
+
+        if ($result) {
+            return [
+                'ok' => true,
+                'message' => "Account {$account['email']} verified! Resolved {$packageName} (" . ($result['file_size_human'] ?? 'OK') . ').',
+                'details' => $result,
+            ];
+        }
+
+        return [
+            'ok' => false,
+            'message' => "Account {$account['email']} failed: " . ($this->lastError ?: 'Unknown error'),
+        ];
+    }
+
+    /**
+     * Return all configured Google Play burner accounts (pool + legacy single pair).
+     */
+    public function getAccountPool(bool $onlyEnabled = true): array
+    {
+        $pool = [];
+        $seen = [];
+
+        $rawJson = (string) Setting::getValue('own_engine_accounts_json', '[]');
+        $decoded = json_decode($rawJson, true);
+        if (is_array($decoded)) {
+            foreach ($decoded as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $email = trim((string) ($row['email'] ?? ''));
+                $token = trim((string) ($row['aas_token'] ?? ''));
+                $enabled = array_key_exists('enabled', $row) ? (bool) $row['enabled'] : true;
+                if ($email === '' || $token === '') {
+                    continue;
+                }
+                if ($onlyEnabled && ! $enabled) {
+                    continue;
+                }
+                $key = strtolower($email);
+                if (! isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $pool[] = [
+                        'label' => trim((string) ($row['label'] ?? '')) ?: $email,
+                        'email' => $email,
+                        'aas_token' => $token,
+                        'enabled' => $enabled,
+                    ];
+                }
+            }
+        }
+
+        $legacyEmail = trim((string) Setting::getValue('own_engine_google_email', ''));
+        $legacyToken = trim((string) Setting::getValue('own_engine_aas_token', ''));
+        if ($legacyEmail !== '' && $legacyToken !== '' && ! isset($seen[strtolower($legacyEmail)])) {
+            $pool[] = [
+                'label' => $legacyEmail,
+                'email' => $legacyEmail,
+                'aas_token' => $legacyToken,
+                'enabled' => true,
+            ];
+        }
+
+        return $pool;
+    }
+
+    /**
+     * Rotate accounts round-robin so multiple accounts share load & fail over automatically.
+     */
+    protected function rotatedPool(?array $specificAccount = null): array
+    {
+        if ($specificAccount !== null) {
+            return [$specificAccount];
+        }
+
+        $pool = $this->getAccountPool(true);
+        if (count($pool) <= 1) {
+            return $pool;
+        }
+
+        $idx = (int) cache()->get('own_engine_rr_idx', 0);
+        $offset = $idx % count($pool);
+        cache()->put('own_engine_rr_idx', $idx + 1, now()->addDays(7));
+
+        return array_merge(array_slice($pool, $offset), array_slice($pool, 0, $offset));
+    }
+
+    /**
      * Return a cached local APK/APKS bundle if fresh, otherwise invoke the self-hosted `apkeep` CLI.
      */
-    protected function resolveViaApkeepCli(string $packageName, array $options = [], bool $forceFresh = false): ?array
+    protected function resolveViaApkeepCli(string $packageName, array $options = [], bool $forceFresh = false, ?array $specificAccount = null): ?array
     {
         $binary = trim((string) Setting::getValue('own_engine_binary_path', '/usr/local/bin/apkeep'));
         if ($binary === '' || ! is_file($binary) || ! is_executable($binary)) {
@@ -88,25 +190,14 @@ class OwnPlayStoreService
             }
         }
 
-        $email = trim((string) Setting::getValue('own_engine_google_email', ''));
-        $aasToken = trim((string) Setting::getValue('own_engine_aas_token', ''));
+        $accounts = $this->rotatedPool($specificAccount);
         $device = trim((string) Setting::getValue('own_engine_device_profile', 'px_9a'));
         $splitMode = (string) Setting::getValue('own_engine_split_mode', 'auto_bundle');
 
-        if ($email === '' || $aasToken === '') {
-            $this->lastError = 'Google Account Email and AAS Token are not configured in Admin Panel → Own Engine & API Mode.';
+        if (empty($accounts)) {
+            $this->lastError = 'No Google Account Email & AAS Token configured in Admin Panel → Own Engine & API Mode.';
             Log::info('OwnPlayStoreService: ' . $this->lastError);
             return null;
-        }
-
-        File::ensureDirectoryExists($storageRoot);
-
-        // Clean older artifacts for this package so the latest version is always served
-        foreach (File::allFiles($storageRoot) as $old) {
-            @unlink($old->getPathname());
-        }
-        foreach (File::directories($storageRoot) as $subDir) {
-            File::deleteDirectory($subDir);
         }
 
         $optFlags = ['device=' . ($device !== '' ? $device : 'px_9a')];
@@ -117,41 +208,54 @@ class OwnPlayStoreService
             $optFlags[] = 'split_apk=1';
         }
 
-        $args = [
-            $binary,
-            '-a', $packageName,
-            '-d', 'google-play',
-            '-e', $email,
-            '-t', $aasToken,
-            '-o', implode(',', $optFlags),
-            $storageRoot,
-        ];
+        $errors = [];
+        foreach ($accounts as $account) {
+            File::ensureDirectoryExists($storageRoot);
 
-        $process = new Process($args);
-        $process->setTimeout(240);
-
-        try {
-            $process->run();
-            if (! $process->isSuccessful()) {
-                $err = trim($process->getErrorOutput() ?: $process->getOutput());
-                $this->lastError = 'apkeep failed: ' . mb_substr($err, -350);
-                Log::warning("OwnPlayStoreService apkeep failed for {$packageName}: " . $err);
-                return null;
+            foreach (File::allFiles($storageRoot) as $old) {
+                @unlink($old->getPathname());
             }
-        } catch (\Throwable $e) {
-            $this->lastError = 'Process error: ' . $e->getMessage();
-            Log::warning("OwnPlayStoreService process exception for {$packageName}: " . $e->getMessage());
-            return null;
+            foreach (File::directories($storageRoot) as $subDir) {
+                File::deleteDirectory($subDir);
+            }
+
+            $args = [
+                $binary,
+                '-a', $packageName,
+                '-d', 'google-play',
+                '-e', $account['email'],
+                '-t', $account['aas_token'],
+                '-o', implode(',', $optFlags),
+                $storageRoot,
+            ];
+
+            $process = new Process($args);
+            $process->setTimeout(240);
+
+            try {
+                $process->run();
+                if (! $process->isSuccessful()) {
+                    $err = trim($process->getErrorOutput() ?: $process->getOutput());
+                    $errors[] = "{$account['email']}: " . mb_substr($err, -200);
+                    Log::warning("OwnPlayStoreService apkeep failed ({$account['email']}) for {$packageName}: " . $err);
+                    continue;
+                }
+            } catch (\Throwable $e) {
+                $errors[] = "{$account['email']}: " . $e->getMessage();
+                Log::warning("OwnPlayStoreService process exception ({$account['email']}) for {$packageName}: " . $e->getMessage());
+                continue;
+            }
+
+            $artifact = $this->packageArtifactsIfSplit($packageName, $storageRoot);
+            if ($artifact) {
+                return $this->buildLocalResult($artifact, 'Own Direct Google Play Engine');
+            }
+
+            $errors[] = "{$account['email']}: no .apk/.apks produced";
         }
 
-        // Handle BOTH single APK and modern Play Store Split APKs (App Bundles)
-        $artifact = $this->packageArtifactsIfSplit($packageName, $storageRoot);
-        if (! $artifact) {
-            $this->lastError = 'apkeep finished but did not produce any .apk/.xapk/.apks file. The app may be paid, region-locked, or incompatible with device profile "' . $device . '".';
-            return null;
-        }
-
-        return $this->buildLocalResult($artifact, 'Own Direct Google Play Engine');
+        $this->lastError = 'All configured Google accounts failed: ' . implode(' | ', $errors);
+        return null;
     }
 
     /**
@@ -205,7 +309,7 @@ class OwnPlayStoreService
     /**
      * Call the included self-hosted Python HTTP bridge (`tools/playstore-bridge/server.py`).
      */
-    protected function resolveViaLocalBridge(string $packageName, array $options = [], bool $forceFresh = false): ?array
+    protected function resolveViaLocalBridge(string $packageName, array $options = [], bool $forceFresh = false, ?array $specificAccount = null): ?array
     {
         $bridgeUrl = rtrim(trim((string) Setting::getValue('own_engine_bridge_url', 'http://127.0.0.1:8085')), '/');
         if ($bridgeUrl === '' || ! filter_var($bridgeUrl, FILTER_VALIDATE_URL)) {
@@ -213,50 +317,62 @@ class OwnPlayStoreService
             return null;
         }
 
-        try {
-            $headers = [];
-            $secret = trim((string) Setting::getValue('own_engine_bridge_secret', ''));
-            if ($secret !== '') {
-                $headers['X-Bridge-Token'] = $secret;
+        $accounts = $this->rotatedPool($specificAccount);
+        $secret = trim((string) Setting::getValue('own_engine_bridge_secret', ''));
+        $attempts = ! empty($accounts) ? $accounts : [null];
+        $errors = [];
+
+        foreach ($attempts as $account) {
+            try {
+                $headers = [];
+                if ($secret !== '') {
+                    $headers['X-Bridge-Token'] = $secret;
+                }
+                if (is_array($account) && ! empty($account['email']) && ! empty($account['aas_token'])) {
+                    $headers['X-Google-Email'] = $account['email'];
+                    $headers['X-Google-Aas-Token'] = $account['aas_token'];
+                }
+
+                $res = Http::withHeaders($headers)
+                    ->timeout(180)
+                    ->get($bridgeUrl . '/download', [
+                        'package' => $packageName,
+                        'arch' => $options['arch'] ?? 'arm64-v8a',
+                        'lang' => $options['language'] ?? 'en',
+                        'fresh' => $forceFresh ? '1' : '0',
+                    ]);
+
+                if (! $res->successful()) {
+                    $errors[] = ($account['email'] ?? 'bridge') . ': HTTP ' . $res->status() . ' ' . mb_substr($res->body(), 0, 180);
+                    continue;
+                }
+
+                $json = $res->json();
+                $url = $json['download_url'] ?? null;
+                if (! $url) {
+                    $errors[] = ($account['email'] ?? 'bridge') . ': missing download_url';
+                    continue;
+                }
+
+                return [
+                    'download_url' => $url,
+                    'download_provider' => $json['provider'] ?? 'Own Google Play Bridge',
+                    'version_name' => $json['version_name'] ?? null,
+                    'version_code' => isset($json['version_code']) ? (string) $json['version_code'] : null,
+                    'file_size_bytes' => isset($json['size_bytes']) ? (int) $json['size_bytes'] : null,
+                    'file_size_human' => $json['size_human'] ?? null,
+                    'md5_checksum' => $json['md5'] ?? null,
+                    'sha1_checksum' => $json['sha1'] ?? null,
+                    'malware_status' => 'OFFICIAL GOOGLE PLAY',
+                ];
+            } catch (\Throwable $e) {
+                $errors[] = ($account['email'] ?? 'bridge') . ': ' . $e->getMessage();
+                Log::warning("OwnPlayStoreService bridge failed for {$packageName}: " . $e->getMessage());
             }
-
-            $res = Http::withHeaders($headers)
-                ->timeout(180)
-                ->get($bridgeUrl . '/download', [
-                    'package' => $packageName,
-                    'arch' => $options['arch'] ?? 'arm64-v8a',
-                    'lang' => $options['language'] ?? 'en',
-                    'fresh' => $forceFresh ? '1' : '0',
-                ]);
-
-            if (! $res->successful()) {
-                $this->lastError = 'Local bridge returned HTTP ' . $res->status() . ': ' . mb_substr($res->body(), 0, 260);
-                return null;
-            }
-
-            $json = $res->json();
-            $url = $json['download_url'] ?? null;
-            if (! $url) {
-                $this->lastError = 'Local bridge response did not include download_url.';
-                return null;
-            }
-
-            return [
-                'download_url' => $url,
-                'download_provider' => $json['provider'] ?? 'Own Google Play Bridge',
-                'version_name' => $json['version_name'] ?? null,
-                'version_code' => isset($json['version_code']) ? (string) $json['version_code'] : null,
-                'file_size_bytes' => isset($json['size_bytes']) ? (int) $json['size_bytes'] : null,
-                'file_size_human' => $json['size_human'] ?? null,
-                'md5_checksum' => $json['md5'] ?? null,
-                'sha1_checksum' => $json['sha1'] ?? null,
-                'malware_status' => 'OFFICIAL GOOGLE PLAY',
-            ];
-        } catch (\Throwable $e) {
-            $this->lastError = 'Unable to connect to Local Bridge at ' . $bridgeUrl . ': ' . $e->getMessage();
-            Log::warning("OwnPlayStoreService bridge failed for {$packageName}: " . $e->getMessage());
-            return null;
         }
+
+        $this->lastError = 'Local bridge failed: ' . implode(' | ', $errors);
+        return null;
     }
 
     /**
@@ -292,8 +408,10 @@ class OwnPlayStoreService
         $binary = trim((string) Setting::getValue('own_engine_binary_path', '/usr/local/bin/apkeep'));
         $which = trim((string) @shell_exec('command -v apkeep 2>/dev/null'));
         $apkeepFound = (is_file($binary) && is_executable($binary)) || ($which !== '' && is_executable($which));
-        $hasCreds = trim((string) Setting::getValue('own_engine_google_email', '')) !== ''
-            && trim((string) Setting::getValue('own_engine_aas_token', '')) !== '';
+
+        $allAccounts = $this->getAccountPool(false);
+        $enabledAccounts = $this->getAccountPool(true);
+        $hasCreds = count($enabledAccounts) > 0;
 
         $bridgeUrl = rtrim(trim((string) Setting::getValue('own_engine_bridge_url', 'http://127.0.0.1:8085')), '/');
         $bridgeOk = false;
@@ -311,6 +429,8 @@ class OwnPlayStoreService
             'apkeep_found' => $apkeepFound,
             'apkeep_path' => $apkeepFound ? (is_executable($binary) ? $binary : $which) : null,
             'google_creds_configured' => $hasCreds,
+            'account_count' => count($allAccounts),
+            'enabled_account_count' => count($enabledAccounts),
             'zip_extension_ready' => class_exists(ZipArchive::class),
             'bridge_url' => $bridgeUrl,
             'bridge_online' => $bridgeOk,

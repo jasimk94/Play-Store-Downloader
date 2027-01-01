@@ -196,18 +196,19 @@
                         <a href="{{ route('app.show', $item->package_name) }}" class="app-tile">
                             <img
                                 src="{{ $item->icon_url ?: asset('images/favicon.svg') }}"
-                                alt="{{ $item->title }}"
+                                alt="{{ $item->name }}"
                                 class="app-tile__icon"
                                 referrerpolicy="no-referrer"
                                 loading="lazy"
+                                onerror="this.src='{{ asset('images/favicon.svg') }}';"
                             >
                             <div class="app-tile__body">
-                                <div class="app-tile__title">{{ $item->title }}</div>
+                                <div class="app-tile__title">{{ $item->name ?: $item->package_name }}</div>
                                 <div class="app-tile__dev">{{ $item->developer ?: $item->package_name }}</div>
                                 <div class="app-tile__meta">
-                                    <span>v{{ $item->version ?: 'Latest' }}</span>
-                                    @if($item->file_size)
-                                        <span>· {{ $item->file_size }}</span>
+                                    <span>{{ $item->version_name ? 'v' . $item->version_name : 'Latest' }}</span>
+                                    @if($item->file_size_human)
+                                        <span>· {{ $item->file_size_human }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -463,9 +464,9 @@
                                 return;
                             }
                             box.innerHTML = items.map(function (it) {
-                                return '<a href="/app/' + encodeURIComponent(it.package_name) + '" class="suggest-item">' +
-                                    '<img src="' + (it.icon_url || '{{ asset("images/favicon.svg") }}') + '" referrerpolicy="no-referrer" alt="">' +
-                                    '<div><div class="suggest-item__title">' + it.title + '</div><div class="suggest-item__sub">' + it.package_name + '</div></div>' +
+                                return '<a href="' + (it.url || '/app/' + encodeURIComponent(it.package)) + '" class="suggest-item">' +
+                                    '<img src="' + (it.icon || '{{ asset("images/favicon.svg") }}') + '" referrerpolicy="no-referrer" alt="">' +
+                                    '<div><div class="suggest-item__title">' + (it.name || it.package) + '</div><div class="suggest-item__sub">' + it.package + (it.size ? ' · ' + it.size : '') + '</div></div>' +
                                     '</a>';
                             }).join('');
                             box.classList.add('is-open');

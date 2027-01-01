@@ -64,11 +64,12 @@ class AdminController extends Controller
         ];
 
         $items = Setting::where('group', $group)->orderBy('id')->get();
-        $engineHealth = $group === 'downloader'
-            ? app(\App\Services\OwnPlayStoreService::class)->healthStatus()
-            : null;
+        $ownSvc = app(\App\Services\OwnPlayStoreService::class);
+        $engineHealth = $group === 'downloader' ? $ownSvc->healthStatus() : null;
+        $accountPool = $group === 'downloader' ? $ownSvc->getAccountPool(false) : [];
+        $bridgeSecret = $group === 'downloader' ? (string) Setting::getValue('own_engine_bridge_secret', '') : '';
 
-        return view('admin.settings', compact('group', 'groupLabels', 'items', 'engineHealth'));
+        return view('admin.settings', compact('group', 'groupLabels', 'items', 'engineHealth', 'accountPool', 'bridgeSecret'));
     }
 
     public function updateSettings(Request $request, string $group): RedirectResponse
@@ -124,6 +125,139 @@ class AdminController extends Controller
         }
 
         return back()->with('error', "[{$activeMode}] Test Failed for {$pkg}: {$res['message']}");
+    }
+
+    public function saveAccountPool(Request $request): RedirectResponse
+    {
+        $pool = [];
+        $seen = [];
+
+        $emails = $request->input('accounts.email', []);
+        $tokens = $request->input('accounts.aas_token', []);
+        $labels = $request->input('accounts.label', []);
+        $enabledFlags = $request->input('accounts.enabled', []);
+
+        if (is_array($emails)) {
+            foreach ($emails as $idx => $rawEmail) {
+                $email = trim((string) $rawEmail);
+                $token = trim((string) ($tokens[$idx] ?? ''));
+                if ($email === '' || $token === '') {
+                    continue;
+                }
+                $key = strtolower($email);
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $pool[] = [
+                    'label' => trim((string) ($labels[$idx] ?? '')) ?: $email,
+                    'email' => $email,
+                    'aas_token' => $token,
+                    'enabled' => isset($enabledFlags[$idx]) && (string) $enabledFlags[$idx] === '1',
+                ];
+            }
+        }
+
+        // Optional bulk import (supports "email|aas_token" per line or export GOOGLE_EMAIL / GOOGLE_AAS_TOKEN pairs)
+        $bulk = trim((string) $request->input('bulk_accounts', ''));
+        if ($bulk !== '') {
+            $pendingEmail = null;
+            foreach (preg_split('/\r?\n/', $bulk) as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                if (preg_match('/GOOGLE_EMAIL\s*=\s*["\']?([^"\'\s]+)["\']?/i', $line, $em)) {
+                    $pendingEmail = trim($em[1]);
+                    continue;
+                }
+                if (preg_match('/GOOGLE_AAS_TOKEN\s*=\s*["\']?([^"\'\s]+)["\']?/i', $line, $tm) && $pendingEmail) {
+                    $key = strtolower($pendingEmail);
+                    if (! isset($seen[$key])) {
+                        $seen[$key] = true;
+                        $pool[] = [
+                            'label' => $pendingEmail,
+                            'email' => $pendingEmail,
+                            'aas_token' => trim($tm[1]),
+                            'enabled' => true,
+                        ];
+                    }
+                    $pendingEmail = null;
+                    continue;
+                }
+                $parts = preg_split('/[|,;\t]+/', $line, 2);
+                if (count($parts) === 2) {
+                    $e = trim($parts[0]);
+                    $t = trim($parts[1]);
+                    if ($e !== '' && $t !== '' && ! isset($seen[strtolower($e)])) {
+                        $seen[strtolower($e)] = true;
+                        $pool[] = [
+                            'label' => $e,
+                            'email' => $e,
+                            'aas_token' => $t,
+                            'enabled' => true,
+                        ];
+                    }
+                }
+            }
+        }
+
+        Setting::updateOrCreate(
+            ['key' => 'own_engine_accounts_json'],
+            [
+                'group' => 'downloader',
+                'type' => 'textarea',
+                'label' => 'Google Play Account Pool (JSON)',
+                'value' => json_encode($pool, JSON_UNESCAPED_SLASHES),
+            ]
+        );
+
+        // Sync first enabled account to legacy single keys for backward compatibility
+        $firstEnabled = collect($pool)->firstWhere('enabled', true);
+        if ($firstEnabled) {
+            Setting::updateOrCreate(['key' => 'own_engine_google_email'], ['group' => 'downloader', 'type' => 'text', 'label' => 'Google Account Email', 'value' => $firstEnabled['email']]);
+            Setting::updateOrCreate(['key' => 'own_engine_aas_token'], ['group' => 'downloader', 'type' => 'password', 'label' => 'Google AAS Token', 'value' => $firstEnabled['aas_token']]);
+        }
+
+        if ($request->filled('bridge_secret')) {
+            Setting::updateOrCreate(
+                ['key' => 'own_engine_bridge_secret'],
+                ['group' => 'downloader', 'type' => 'password', 'label' => 'Local Bridge Secret (BRIDGE_SECRET)', 'value' => trim((string) $request->input('bridge_secret'))]
+            );
+        }
+
+        if ($request->filled('bridge_url')) {
+            Setting::updateOrCreate(
+                ['key' => 'own_engine_bridge_url'],
+                ['group' => 'downloader', 'type' => 'text', 'label' => 'Local Bridge URL', 'value' => rtrim(trim((string) $request->input('bridge_url')), '/')]
+            );
+        }
+
+        Setting::flushCache();
+
+        return back()->with('success', 'Saved ' . count($pool) . ' Google Play account(s) & bridge credentials! Round-robin rotation and failover are now active.');
+    }
+
+    public function testSingleAccount(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|string|max:191',
+            'aas_token' => 'required|string|max:2048',
+            'test_package' => 'nullable|string|max:191',
+        ]);
+
+        $pkg = $this->resolver->extractPackageName($request->input('test_package') ?: 'com.whatsapp') ?: 'com.whatsapp';
+        $res = app(\App\Services\OwnPlayStoreService::class)->testAccount(
+            (string) $request->input('email'),
+            (string) $request->input('aas_token'),
+            $pkg
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json($res, $res['ok'] ? 200 : 422);
+        }
+
+        return back()->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 
     // ============ ADS MANAGER ============

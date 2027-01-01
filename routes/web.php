@@ -58,6 +58,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // A-Z Settings Tabs
         Route::post('/settings/downloader/test-own-engine', [AdminController::class, 'testOwnEngine'])->name('engine.test');
+        Route::post('/settings/downloader/accounts', [AdminController::class, 'saveAccountPool'])->name('engine.accounts.save');
+        Route::post('/settings/downloader/test-account', [AdminController::class, 'testSingleAccount'])->name('engine.account.test');
         Route::get('/settings/{group?}', [AdminController::class, 'settings'])->name('settings');
         Route::post('/settings/{group}', [AdminController::class, 'updateSettings'])->name('settings.update');
 
